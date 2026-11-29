@@ -84,7 +84,7 @@ export default function TalkingAvatar({ className }: { className?: string }) {
           src={MODEL_SRC}
           alt="3D portrait of Adrian, rotating slowly"
           camera-controls
-          camera-orbit="0deg 76deg 2.7m"
+          camera-orbit="0deg 76deg 3m"
           min-camera-orbit="auto 65deg 2m"
           max-camera-orbit="auto 90deg 4m"
           shadow-intensity="0.6"

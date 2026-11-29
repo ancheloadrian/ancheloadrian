@@ -40,7 +40,7 @@ export default function Hero() {
           </h1>
         </div>
 
-        <TalkingAvatar className="z-10 -mt-4 h-[min(60svh,27rem)] sm:h-[32rem] lg:col-span-5 lg:col-start-6 lg:row-span-3 lg:row-start-1 lg:mt-0 lg:h-auto lg:min-h-0 xl:col-span-6 xl:col-start-5" />
+        <TalkingAvatar className="z-10 -mt-4 h-[min(60svh,27rem)] sm:h-[32rem] lg:col-span-5 lg:col-start-6 lg:row-span-3 lg:row-start-1 lg:mt-0 lg:h-auto lg:min-h-0" />
 
         {/* What I build: desktop only, the services section covers it on phones. */}
         <div className="relative z-20 hidden text-right lg:col-span-2 lg:col-start-11 lg:row-start-1 lg:block lg:self-center">
