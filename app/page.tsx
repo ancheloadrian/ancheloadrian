@@ -1,27 +1,29 @@
 import About from "./_components/about";
-import ContactCta from "./_components/contact-cta";
+import ContactFooter from "./_components/contact-footer";
 import Hero from "./_components/hero";
-import Marquee from "./_components/marquee";
 import Process from "./_components/process";
-import Services from "./_components/services";
-import SiteFooter from "./_components/site-footer";
+import SelectedWork from "./_components/selected-work";
 import SiteHeader from "./_components/site-header";
-import WhyMe from "./_components/why-me";
+import SceneLayer from "./_scene/scene-layer";
 
 export default function Home() {
   return (
     <>
       <SiteHeader />
       <main>
-        <Hero />
+        {/* One persistent scene spans the hero and the chapters, then releases
+            into the work gallery. */}
+        <div data-scene-track className="relative">
+          <SceneLayer />
+          <div className="scene-content">
+            <Hero />
+            <Process />
+          </div>
+        </div>
+        <SelectedWork />
         <About />
-        <Marquee />
-        <Services />
-        <Process />
-        <WhyMe />
-        <ContactCta />
+        <ContactFooter />
       </main>
-      <SiteFooter />
     </>
   );
 }

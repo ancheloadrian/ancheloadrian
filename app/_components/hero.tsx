@@ -1,123 +1,133 @@
-import { contact, profile, services } from "../_lib/content";
-import { PhoneIcon, WhatsAppIcon } from "./icons";
-import TalkingAvatar from "./talking-avatar";
-import { Eyebrow, PillLink, cx, shell } from "./ui";
+import { heroStatement, profile } from "../_lib/content";
+import { portrait } from "../_lib/scene-config";
+import { ArrowDownIcon, cx } from "./ui";
 
+/**
+ * Opening portrait. The headline and the stepped mist panel are plain HTML and
+ * CSS, so the composition is in place before any script or 3D asset loads.
+ * The panel doubles as the static portrait (reduced motion, no WebGL); in the
+ * live mode the 3D scene takes over the same shape and carries it down the page.
+ *
+ * Geometry: the headline is sized from the container width (see .hero-title),
+ * so the panel can be placed in the same units. On wide screens the panel
+ * steps up beside "ADRIAN." with its lower part running under the name.
+ */
 export default function Hero() {
   return (
     <section
       id="top"
       aria-labelledby="hero-title"
-      // The top padding leaves room for the site header, which overlays this.
-      className="relative isolate flex min-h-svh flex-col overflow-hidden bg-sun pt-24 text-ink"
+      data-scene-beat="hero"
+      className="hero relative flex min-h-svh flex-col @container"
     >
-      <div
-        className={cx(
-          shell,
-          "@container relative grid flex-1 grid-cols-1 pb-8",
-          "lg:grid-cols-12 lg:grid-rows-[1fr_auto_auto] lg:gap-x-6 lg:pb-10",
-        )}
-      >
-        {/* Name. The portrait sits on top of it, like a cut-out. */}
-        <div className="relative z-0 lg:col-span-9 lg:col-start-1 lg:row-start-1 lg:self-center">
-          <p className="mb-3 font-hand text-[clamp(1.9rem,4vw,2.75rem)] leading-none text-umber">
-            Hey there{" "}
-            <span
-              aria-hidden="true"
-              className="inline-block origin-[70%_75%] motion-safe:animate-wave"
-            >
-              👋
-            </span>{" "}
-            I’m
-          </p>
-          {/* Sized in container units so the longer line always fits. */}
-          <h1
-            id="hero-title"
-            className="font-display text-[30cqw] leading-[0.92] uppercase sm:text-[24cqw] lg:text-[15cqw]"
-          >
-            <span className="block">{profile.firstName}</span>
-            <span className="block">{profile.lastName}</span>
-          </h1>
-        </div>
+      <div className="relative z-10 px-gutter pt-[var(--hero-pt)]">
+        <h1 id="hero-title" className="hero-title type-display" data-hero-title>
+          <span className="block md:whitespace-nowrap">
+            <span className="block whitespace-nowrap md:inline">Hey, I<span className="type-apostrophe">’</span>m</span>{" "}
+            <span className="block whitespace-nowrap md:inline">{profile.firstName}</span>
+          </span>{" "}
+          <span className="block w-fit whitespace-nowrap" data-hero-line2>
+            {profile.lastName}.
+          </span>
+        </h1>
+      </div>
 
-        <TalkingAvatar className="z-10 -mt-4 h-[min(60svh,27rem)] sm:h-[32rem] lg:col-span-5 lg:col-start-6 lg:row-span-3 lg:row-start-1 lg:mt-0 lg:h-auto lg:min-h-0 xl:col-span-6 xl:col-start-5" />
+      {/* Statement and the direct route to the work. On wide screens it sits on
+          the panel's lower step; on phones it follows the name. */}
+      <div className="hero-intro relative z-30 mt-6 grid max-w-[34rem] gap-5 px-gutter md:absolute md:bottom-[calc(var(--spacing-gutter)+clamp(1.5rem,3cqw,3rem))] md:left-[calc(var(--spacing-gutter)+clamp(1.5rem,3cqw,3rem))] md:mt-0 md:max-w-[min(26rem,30cqw)] md:px-0">
+        <p className="text-[1.0625rem] leading-relaxed font-normal text-pretty md:text-lg md:font-light">
+          {heroStatement}
+        </p>
+        <a
+          href="#work"
+          className="group type-label inline-flex w-fit items-center gap-3 rounded-full bg-ink py-3 pr-3 pl-5 text-paper transition-colors duration-300 hover:bg-graphite"
+        >
+          View selected work
+          <span className="grid size-7 place-items-center rounded-full bg-lime text-ink transition-transform duration-300 group-hover:translate-y-0.5">
+            <ArrowDownIcon className="h-3.5 w-2.5" />
+          </span>
+        </a>
+      </div>
 
-        {/* What I build: desktop only, the services section covers it on phones. */}
-        <div className="relative z-20 hidden text-right lg:col-span-2 lg:col-start-11 lg:row-start-1 lg:block lg:self-center">
-          <Eyebrow dotClassName="bg-ink">What I build</Eyebrow>
-          <ul className="mt-4 space-y-2 text-base font-medium whitespace-nowrap">
-            {services.map((service) => (
-              <li key={service.title}>
-                <a
-                  href="#services"
-                  className="decoration-2 underline-offset-4 hover:underline"
-                >
-                  {service.title}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
+      <HeroPanel />
+    </section>
+  );
+}
 
-        {/* Intro */}
-        <div className="relative z-20 grid justify-items-start gap-5 lg:col-span-5 lg:col-start-1 lg:row-start-2 lg:self-end lg:pt-6">
-          <p className="inline-flex items-center gap-2.5 rounded-full border border-ink/15 bg-paper/50 py-1.5 pr-4 pl-3 text-sm font-semibold">
-            <span aria-hidden="true" className="relative flex size-2.5">
-              <span className="absolute inline-flex size-full rounded-full bg-leaf motion-safe:animate-ping-soft" />
-              <span className="relative inline-flex size-2.5 rounded-full bg-leaf" />
-            </span>
-            Available for new projects
-          </p>
-          <p className="max-w-[28rem] text-lg leading-relaxed text-pretty">
-            Software engineer with four years of shipping software, mostly on
-            the web. Got an idea for a cool website? Let’s build one that looks
-            sharp and actually works.
-          </p>
-        </div>
+/**
+ * The pale portrait area. Two rounded parts and a fillet make the stepped
+ * shape; the scene reads their boxes (data-hero-panel-*) to start from exactly
+ * the same outline.
+ */
+function HeroPanel() {
+  return (
+    <div
+      data-hero-panel
+      className={cx(
+        "hero-panel relative mx-gutter mt-6 mb-gutter min-h-[max(19rem,44svh)] flex-1",
+        "md:absolute md:inset-x-gutter md:bottom-gutter md:m-0 md:min-h-0",
+        "md:top-[var(--panel-top)]",
+      )}
+    >
+      {/* Hidden once the live scene has painted the same shape on top. */}
+      <div className="hide-when-ready absolute inset-0">
+        {/* Part B: the full-width lower step (the whole panel on phones). */}
+        <div
+          data-hero-panel-lower
+          className="absolute inset-x-0 top-0 bottom-0 rounded-[var(--panel-r)] bg-mist md:top-[var(--notch-h)] md:rounded-tl-[var(--panel-step-r)] md:rounded-tr-none"
+        />
+        {/* Part A: the raised part beside the name. */}
+        <div
+          data-hero-panel-upper
+          className="absolute top-0 right-0 bottom-0 left-[var(--notch-w)] hidden rounded-[var(--panel-r)] rounded-b-none bg-mist md:block"
+        />
+        {/* Inner fillet where the lower step meets the raised part. */}
+        <div
+          aria-hidden="true"
+          className="absolute hidden size-[var(--panel-fillet)] md:block"
+          style={{
+            left: "calc(var(--notch-w) - var(--panel-fillet))",
+            top: "calc(var(--notch-h) - var(--panel-fillet))",
+            background:
+              "radial-gradient(circle at 0 0, transparent calc(var(--panel-fillet) - 0.5px), var(--color-mist) var(--panel-fillet))",
+          }}
+        />
 
-        {/* Actions */}
-        <div className="relative z-20 mt-8 grid gap-3 lg:col-span-12 lg:col-start-1 lg:row-start-3 lg:mt-10 lg:flex lg:items-center lg:justify-between">
-          <div className="hidden items-center gap-3 lg:flex">
-            <span className="font-mono text-xs font-medium tracking-[0.16em] uppercase">
-              Say hi
-            </span>
-            <a
-              href={contact.whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Message me on WhatsApp (opens in a new tab)"
-              className="grid size-11 place-items-center rounded-full border-2 border-ink transition-colors duration-200 hover:bg-ink hover:text-sun"
-            >
-              <WhatsAppIcon className="size-5" />
-            </a>
-            <a
-              href={`tel:${contact.phoneTel}`}
-              aria-label={`Call me on ${contact.phoneDisplay}`}
-              className="grid size-11 place-items-center rounded-full border-2 border-ink transition-colors duration-200 hover:bg-ink hover:text-sun"
-            >
-              <PhoneIcon className="size-5" />
-            </a>
-          </div>
-
-          <PillLink
-            href={contact.whatsappUrl}
-            external
-            className="w-full sm:w-auto sm:justify-self-start"
-          >
-            Start a project
-          </PillLink>
-
-          <p className="text-sm text-umber lg:hidden">
-            Or call me on{" "}
-            <a
-              href={`tel:${contact.phoneTel}`}
-              className="font-semibold text-ink underline decoration-2 underline-offset-4"
-            >
-              {contact.phoneDisplay}
-            </a>
-          </p>
+        {/* Static portrait, rendered from the same model and camera as the
+            live scene's first frame. */}
+        <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-b-[var(--panel-r)]">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={portrait.poster}
+            alt={portrait.alt}
+            width={portrait.posterWidth}
+            height={portrait.posterHeight}
+            fetchPriority="high"
+            decoding="async"
+            className="absolute bottom-0 h-full w-auto max-w-none -translate-x-1/2 select-none"
+            style={{
+              left: "calc(var(--notch-w, 0px) + (100% - var(--notch-w, 0px)) / 2)",
+              aspectRatio: `${portrait.posterWidth} / ${portrait.posterHeight}`,
+            }}
+          />
         </div>
       </div>
-    </section>
+
+      {/* "Scroll" badge cut into the corner, as in the reference. */}
+      <a
+        href="#process"
+        data-hero-scroll-badge
+        className="absolute -right-px -bottom-px z-30 hidden size-[clamp(5.5rem,8cqw,7.5rem)] place-items-center rounded-tl-full bg-paper pt-4 pl-4 transition-opacity duration-300 md:grid"
+      >
+        <span className="type-label flex items-center gap-2 text-[0.625rem] text-ink-muted">
+          <span className="text-right leading-tight">
+            Scroll
+            <br />
+            more
+          </span>
+          <ArrowDownIcon className="h-5 w-3" />
+        </span>
+      </a>
+    </div>
   );
 }

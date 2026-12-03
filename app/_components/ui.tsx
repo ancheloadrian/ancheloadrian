@@ -1,50 +1,94 @@
-import type { ReactNode } from "react";
-import { ArrowUpRightIcon } from "./icons";
+import type { ReactNode, SVGProps } from "react";
 
 export function cx(...classes: Array<string | false | null | undefined>) {
   return classes.filter(Boolean).join(" ");
 }
 
-/** Shared page gutter and max width. */
-export const shell = "mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-10";
+/** Shared horizontal gutter: type sits close to the edge, as in the reference. */
+export const gutter = "px-gutter";
 
-type Tone = "ink" | "sun";
+type IconProps = SVGProps<SVGSVGElement>;
 
-const pillTone: Record<Tone, { pill: string; badge: string }> = {
-  ink: { pill: "bg-ink text-cream", badge: "bg-sun text-ink" },
-  sun: { pill: "bg-sun text-ink", badge: "bg-ink text-sun" },
-};
+export function ArrowRightIcon(props: IconProps) {
+  return (
+    <svg viewBox="0 0 48 16" fill="none" stroke="currentColor" strokeWidth="1" aria-hidden="true" {...props}>
+      <path d="M0 8h46M39 1l7 7-7 7" />
+    </svg>
+  );
+}
 
-/**
- * The main call-to-action shape: a rounded pill with a round arrow badge
- * that tips over on hover.
- */
-export function PillLink({
+export function ArrowUpRightIcon(props: IconProps) {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.25" aria-hidden="true" {...props}>
+      <path d="M4 12 12 4M5.5 4H12v6.5" />
+    </svg>
+  );
+}
+
+export function ArrowDownIcon(props: IconProps) {
+  return (
+    <svg viewBox="0 0 16 24" fill="none" stroke="currentColor" strokeWidth="1" aria-hidden="true" {...props}>
+      <path d="M8 0v22M1 15l7 7 7-7" />
+    </svg>
+  );
+}
+
+export function ArrowUpIcon(props: IconProps) {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.25" aria-hidden="true" {...props}>
+      <path d="M8 14V2M3 7l5-5 5 5" />
+    </svg>
+  );
+}
+
+export function DownloadIcon(props: IconProps) {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.25" aria-hidden="true" {...props}>
+      <path d="M8 2v9M4 7.5 8 11.5l4-4M2.5 14h11" />
+    </svg>
+  );
+}
+
+/** Small four-point sparkle, the reference's quiet ornament. */
+export function SparkleIcon(props: IconProps) {
+  return (
+    <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" {...props}>
+      <path d="M8 0c.5 4.2 1.8 6.7 8 8-6.2 1.3-7.5 3.8-8 8-.5-4.2-1.8-6.7-8-8 6.2-1.3 7.5-3.8 8-8Z" />
+    </svg>
+  );
+}
+
+/** "ABOUT →" style section label from the reference. */
+export function SectionLabel({ children, id, className }: { children: ReactNode; id?: string; className?: string }) {
+  return (
+    <p id={id} className={cx("type-label flex items-center gap-6 text-ink", className)}>
+      <span>{children}</span>
+      <ArrowRightIcon className="h-3 w-12 text-ink" />
+    </p>
+  );
+}
+
+/** A text link that reads as a link without shouting. */
+export function QuietLink({
   href,
   children,
-  tone = "ink",
-  icon,
-  external = false,
+  external,
   className,
+  download,
 }: {
   href: string;
   children: ReactNode;
-  tone?: Tone;
-  /** Replaces the arrow inside the badge. */
-  icon?: ReactNode;
   external?: boolean;
   className?: string;
+  download?: string;
 }) {
-  const colours = pillTone[tone];
-
   return (
     <a
       href={href}
+      download={download}
       {...(external && { target: "_blank", rel: "noopener noreferrer" })}
       className={cx(
-        "group inline-flex min-h-14 items-center justify-between gap-4 rounded-full py-2 pr-2 pl-6 text-base font-semibold",
-        "transition-transform duration-300 ease-bounce hover:-translate-y-0.5 active:translate-y-0",
-        colours.pill,
+        "group inline-flex items-center gap-2 underline decoration-[0.5px] underline-offset-[0.3em] transition-[text-decoration-color] duration-300 hover:decoration-transparent",
         className,
       )}
     >
@@ -52,44 +96,7 @@ export function PillLink({
         {children}
         {external && <span className="sr-only"> (opens in a new tab)</span>}
       </span>
-      <span
-        className={cx(
-          "grid size-10 shrink-0 place-items-center rounded-full transition-transform duration-300 ease-bounce",
-          // The arrow tips over to point right; other icons just wiggle.
-          icon ? "group-hover:-rotate-12" : "group-hover:rotate-45",
-          colours.badge,
-        )}
-      >
-        {icon ?? <ArrowUpRightIcon className="size-5" />}
-      </span>
+      {external && <ArrowUpRightIcon className="size-3.5 shrink-0 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />}
     </a>
-  );
-}
-
-/** Small mono label that sits above a heading. */
-export function Eyebrow({
-  children,
-  className,
-  dotClassName = "bg-sun",
-  as: Tag = "p",
-  id,
-}: {
-  children: ReactNode;
-  className?: string;
-  dotClassName?: string;
-  as?: "p" | "h2";
-  id?: string;
-}) {
-  return (
-    <Tag
-      id={id}
-      className={cx(
-        "inline-flex items-center gap-2.5 font-mono text-xs font-medium tracking-[0.16em] uppercase",
-        className,
-      )}
-    >
-      <span aria-hidden="true" className={cx("size-2 rounded-full", dotClassName)} />
-      {children}
-    </Tag>
   );
 }

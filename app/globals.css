@@ -1,127 +1,78 @@
 @import "tailwindcss";
 
-/* Design tokens ------------------------------------------------------------
- * A warm, sunny palette: sunflower yellow for energy, a soft warm ink instead
- * of pure black, and cream instead of stark white. Every text pairing below
- * clears WCAG AA:
- *   ink on sun 11.2:1 · ink on cream 15.9:1 · muted on cream 5.4:1
- *   umber on sun 5.6:1 · mist on ink 6.3:1 · sun on ink 11.2:1
+/* Design tokens -------------------------------------------------------------
+ * Near-white paper, ink-black text, pale mist surfaces, graphite for dark
+ * sections and one electric lime. Lime has a single job: it marks the thread
+ * of an action (the cursor, the selected element, the request trace, the
+ * primary contact link). Text on lime is always ink.
+ *
+ * Contrast on paper: ink 14.9:1 · ink-muted 5.5:1 · ink-soft 3.3:1 (large
+ * text only). On graphite: paper 14.1:1 · smoke 5.9:1. Ink on lime 14.1:1.
  */
 @theme {
-  --color-sun: #ffc83d;
-  --color-sun-soft: #ffe7a3;
-  --color-ink: #1c1a17;
-  --color-ink-2: #26231f;
-  --color-cream: #fbf4e8;
-  --color-paper: #fffdf7;
-  --color-muted: #6b6357;
-  --color-mist: #a39b8e;
-  --color-umber: #5a4a1e;
-  --color-leaf: #1f8a4c;
+  --color-paper: #f8f8f5;
+  --color-ink: #222220;
+  --color-mist: #e4e5e3;
+  --color-graphite: #272725;
+  --color-lime: #e5ff00;
+
+  --color-ink-muted: #66665f;
+  --color-ink-soft: #8a8a84;
+  --color-line: #d9dad6;
+  --color-mist-deep: #d6d7d4;
+  --color-graphite-2: #31312f;
+  --color-graphite-line: #42423f;
+  --color-smoke: #a3a39c;
 
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-in-out-soft: cubic-bezier(0.65, 0, 0.35, 1);
 
-  --animate-marquee: marquee 38s linear infinite;
-  --animate-float: float 6s ease-in-out infinite;
-  --animate-spin-slow: spin 16s linear infinite;
-  --animate-ping-soft: ping-soft 2.4s ease-out infinite;
-  --animate-wave: wave 2.6s ease-in-out infinite;
-
-  @keyframes marquee {
-    to {
-      transform: translateX(-50%);
-    }
-  }
-
-  @keyframes float {
-    0%,
-    100% {
-      transform: translateY(0);
-    }
-    50% {
-      transform: translateY(-8px);
-    }
-  }
-
-  @keyframes ping-soft {
-    0% {
-      transform: scale(1);
-      opacity: 0.55;
-    }
-    80%,
-    100% {
-      transform: scale(2.4);
-      opacity: 0;
-    }
-  }
-
-  @keyframes wave {
-    0%,
-    60%,
-    100% {
-      transform: rotate(0deg);
-    }
-    10%,
-    30% {
-      transform: rotate(16deg);
-    }
-    20%,
-    40% {
-      transform: rotate(-8deg);
-    }
-  }
+  /* Page gutter: the reference keeps type close to the edge. */
+  --spacing-gutter: clamp(0.875rem, 1.4vw, 1.5rem);
 }
 
 /* next/font exposes each family as a CSS variable on <html>. */
 @theme inline {
-  --font-display: var(--font-anton), Impact, "Arial Narrow", sans-serif;
-  --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-dm-mono), ui-monospace, Menlo, monospace;
-  --font-hand: var(--font-caveat), "Comic Sans MS", cursive;
+  --font-display: var(--font-bodoni), "Bodoni 72", "Didot", "Times New Roman", serif;
+  --font-sans: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, "SFMono-Regular", Menlo, monospace;
 }
 
-/* Base --------------------------------------------------------------------- */
+/* Base ----------------------------------------------------------------------- */
 
 @layer base {
   html {
-    /* Matches the hero and footer, so overscroll never flashes another colour. */
-    background: var(--color-sun);
+    background: var(--color-paper);
     color: var(--color-ink);
     font-family: var(--font-sans);
-    /* Stops iOS inflating text when a phone is turned to landscape. */
+    font-weight: 300;
     -webkit-text-size-adjust: 100%;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
   }
 
-  /* The open menu covers the page, so the page behind it should stay put. */
-  html:has(dialog[open]) {
-    overflow: hidden;
-  }
-
   body {
     min-height: 100dvh;
-    background: var(--color-cream);
     overflow-x: clip;
   }
 
   ::selection {
-    background: var(--color-sun);
+    background: var(--color-lime);
     color: var(--color-ink);
   }
 
-  /* Focus rings take the colour of the surface they sit on, not the element:
-     an ink pill on the yellow hero still gets an ink ring. Dark sections switch
-     --ring to sun. */
   :root {
     --ring: var(--color-ink);
   }
 
   :focus-visible {
-    outline: 3px solid var(--ring);
+    outline: 2px solid var(--ring);
     outline-offset: 3px;
+  }
+
+  .on-dark {
+    --ring: var(--color-lime);
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -129,103 +80,449 @@
       scroll-behavior: smooth;
     }
   }
+
+  /* Anchors land below the top edge rather than flush against it. */
+  :target {
+    scroll-margin-top: 1rem;
+  }
 }
 
-/* Scroll-linked word reveal --------------------------------------------------
- * Words start faint and brighten one after another as the paragraph scrolls
- * through the viewport. Browsers without scroll-driven animations (or people
- * who prefer less motion) simply get the finished, fully readable text.
+/* Typography ------------------------------------------------------------------
+ * The display face is Bodoni Moda at a low optical size, which keeps the
+ * hairlines visible at headline sizes the way the reference does. Tracking is
+ * tight; word spacing is opened slightly to keep the comma readable.
  */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .reveal {
-      view-timeline: --reveal block;
-    }
-
-    .reveal-word {
-      animation: reveal-word linear both;
-      animation-timeline: --reveal;
-      animation-range: cover calc(10% + var(--p) * 30%) cover
-        calc(16% + var(--p) * 30%);
-    }
-  }
+@utility type-display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-variation-settings: "opsz" var(--opsz, 16);
+  font-optical-sizing: none;
+  font-kerning: normal;
+  text-transform: uppercase;
+  letter-spacing: -0.055em;
+  word-spacing: 0.06em;
+  line-height: 1;
 }
 
-@keyframes reveal-word {
-  from {
-    opacity: 0.16;
-  }
-  to {
-    opacity: 1;
-  }
+/* The apostrophe in I’M sits tight against the I, as in the reference. */
+@utility type-apostrophe {
+  margin-inline: 0 -0.035em;
 }
 
-/* Process cards ----------------------------------------------------------------
- * The first card is lit up until you hover another one; the highlight then
- * follows the pointer.
+@utility type-label {
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: 0.75rem;
+  line-height: 1.25;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+@utility type-lead {
+  font-family: var(--font-sans);
+  font-weight: 300;
+  font-size: clamp(1.25rem, 1.05rem + 0.8vw, 1.875rem);
+  line-height: 1.32;
+  letter-spacing: -0.005em;
+}
+
+/* Hero ------------------------------------------------------------------------
+ * The hero is a size container. The headline is sized from it so the longest
+ * line always fits; --hero-measure is that line's width in em, measured with
+ * the tracking above. The stepped panel is placed in the same units, so it
+ * lines up with "ADRIAN." before any script runs.
+ *
+ * Bodoni Moda metrics: ascent 1.125em, descent 0.4em, cap height 0.75em. With
+ * line-height 1 a line's cap top sits 0.1125em below the top of its line box
+ * and its baseline 0.8625em below.
  */
-.step-card {
-  transition:
-    background-color 0.35s var(--ease-out-soft),
-    color 0.35s var(--ease-out-soft),
-    border-color 0.35s var(--ease-out-soft),
-    transform 0.35s var(--ease-out-soft);
+.hero {
+  /* Phones: three lines, the longest is "ANCHELO" (4.59em measured). */
+  --hero-measure: 4.68;
+  --hero-pt: 4.75rem;
 }
 
-.step-list:not(:hover) > .step-card:first-child,
-.step-card:hover {
-  background-color: var(--color-sun);
-  border-color: var(--color-sun);
+.hero-title {
+  --opsz: 12;
+  font-size: calc((100cqw - 2 * var(--spacing-gutter)) / var(--hero-measure));
+}
+
+.hero-panel {
+  --panel-r: clamp(1.75rem, 4.2cqw, 4.5rem);
+  --panel-step-r: clamp(1.25rem, 3cqw, 3rem);
+  --panel-fillet: clamp(0.75rem, 1.5cqw, 1.5rem);
+}
+
+@media (min-width: 40rem) {
+  .hero {
+    --hero-pt: 5.5rem;
+  }
+}
+
+@media (min-width: 48rem) {
+  .hero {
+    /* Two lines: "HEY, I'M ANCHELO" (8.26em) / "ADRIAN." (3.90em). */
+    --hero-measure: 8.34;
+    --line2-em: 3.9;
+    --hero-pt: clamp(5.5rem, 8.5cqw, 8.5rem);
+  }
+
+  .hero-title {
+    --opsz: 16;
+  }
+
+  .hero-panel {
+    --fs: calc((100cqw - 2 * var(--spacing-gutter)) / var(--hero-measure));
+    /* Top of the raised part = cap top of "ADRIAN.". */
+    --panel-top: calc(var(--hero-pt) + var(--fs) * 1.1125);
+    /* Lower step starts a little below the second baseline. */
+    --notch-h: calc(var(--fs) * 0.96);
+    /* Raised part starts a short gap after the full stop. */
+    --notch-w: calc(var(--fs) * var(--line2-em) + clamp(1rem, 2.4cqw, 2.5rem));
+  }
+}
+
+/* Scene modes ------------------------------------------------------------------
+ * <html data-scene="live"> is set before first paint when motion is allowed
+ * and WebGL works. Without it (reduced motion, no WebGL, no JavaScript) the
+ * page uses the static layout: a composed portrait and flat chapter previews.
+ */
+[data-scene="live"] .only-static {
+  display: none !important;
+}
+
+html:not([data-scene="live"]) .only-live {
+  display: none !important;
+}
+
+/* The page flows over the sticky scene layer that starts the track. */
+[data-scene="live"] .scene-content {
+  margin-top: -100lvh;
+}
+
+/* Until the 3D scene has painted, the static portrait stays visible. */
+[data-scene="live"][data-scene-ready] .hide-when-ready {
+  visibility: hidden;
+}
+
+[data-scene="live"]:not([data-scene-ready]) .show-when-ready {
+  opacity: 0;
+}
+
+/* How I work ---------------------------------------------------------------------
+ * Static layout (default): the chapter list as a contents list, then each
+ * chapter with a flat preview of its screen.
+ * Live layout: the copy column is pinned for the length of the spacers; only
+ * the active chapter's text shows, and the sticky scene layer draws the
+ * workspace beside it (wide screens) or above it (phones).
+ */
+.process {
+  padding-top: clamp(5rem, 10vw, 9rem);
+}
+
+.process-stage {
+  padding-inline: var(--spacing-gutter);
+}
+
+.process-copy {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(2rem, 4vw, 3rem);
+}
+
+.chapter-list {
+  display: grid;
+  border-top: 1px solid var(--color-line);
+}
+
+.chapter-link {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr);
+  align-items: baseline;
+  gap: 1rem;
+  padding-block: clamp(0.45rem, 1.1vh, 0.8rem);
+  border-bottom: 1px solid var(--color-line);
+  color: var(--color-ink-soft);
+  transition: color 0.4s var(--ease-out-soft);
+}
+
+.chapter-link:hover,
+.chapter-link.is-current {
   color: var(--color-ink);
 }
 
-.step-list:not(:hover) > .step-card:first-child .step-blurb,
-.step-card:hover .step-blurb {
-  color: var(--color-umber);
+.chapter-link-meta {
+  display: flex;
+  gap: 1rem;
+  color: var(--color-ink-muted);
 }
 
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .step-card:hover {
-    transform: translateY(-6px);
-  }
+.chapter-link-title {
+  position: relative;
+  width: fit-content;
+  font-weight: 300;
+  font-size: clamp(1.75rem, 1.1rem + 1.9vw, 3rem);
+  line-height: 1.05;
+  letter-spacing: -0.015em;
 }
 
-/* Menu dialog --------------------------------------------------------------- */
-
-.menu-dialog {
+.chapter-link-dot {
+  position: absolute;
+  top: 0.2em;
+  right: -0.55em;
+  width: 0.24em;
+  height: 0.24em;
+  border-radius: 999px;
+  background: var(--color-lime);
+  box-shadow: 0 0 0 1px var(--color-ink);
   opacity: 0;
-  transform: translateY(-1.5rem);
+  transform: scale(0.4);
   transition:
     opacity 0.35s var(--ease-out-soft),
-    transform 0.35s var(--ease-out-soft),
-    overlay 0.35s allow-discrete,
-    display 0.35s allow-discrete;
+    transform 0.5s var(--ease-out-soft);
 }
 
-.menu-dialog[open] {
+.chapter-link.is-current .chapter-link-dot {
   opacity: 1;
   transform: none;
 }
 
-@starting-style {
-  .menu-dialog[open] {
-    opacity: 0;
-    transform: translateY(-1.5rem);
+.chapter-panels {
+  display: grid;
+  gap: clamp(4rem, 9vw, 7rem);
+}
+
+.chapter-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2rem;
+  align-items: center;
+}
+
+@media (min-width: 48rem) {
+  .chapter-panel {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: clamp(2rem, 4vw, 4rem);
   }
 }
 
-.menu-dialog::backdrop {
-  background: transparent;
+/* Live layout */
+[data-scene="live"] .process {
+  padding-top: 0;
 }
 
-/* 3D portrait --------------------------------------------------------------- */
-
-model-viewer {
-  --poster-color: transparent;
-  --progress-bar-height: 0px;
+[data-scene="live"] .process-stage {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  height: 100svh;
+  padding: 0;
 }
 
-/* Motion safety net ---------------------------------------------------------- */
+[data-scene="live"] .process-spacers {
+  margin-top: -100svh;
+}
+
+[data-scene="live"] .process-spacers > div {
+  scroll-margin-top: 0;
+}
+
+[data-scene="live"] .chapter-panels {
+  display: grid;
+  gap: 0;
+}
+
+[data-scene="live"] .chapter-panel {
+  grid-area: 1 / 1;
+  display: block;
+  transition:
+    opacity 0.45s var(--ease-out-soft),
+    transform 0.6s var(--ease-out-soft),
+    visibility 0s linear 0.45s;
+}
+
+[data-scene="live"] .chapter-panel[data-active="false"] {
+  opacity: 0;
+  transform: translateY(1.25rem);
+  visibility: hidden;
+}
+
+[data-scene="live"] .chapter-panel[data-active="true"] {
+  transition:
+    opacity 0.55s var(--ease-out-soft) 0.08s,
+    transform 0.7s var(--ease-out-soft) 0.08s,
+    visibility 0s linear 0s;
+}
+
+@media (min-width: 48rem) {
+  [data-scene="live"] .process-copy {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: clamp(1.25rem, 3.2vh, 2.5rem);
+    width: min(35%, 31rem);
+    height: 100%;
+    padding: clamp(1.5rem, 4vh, 3rem) 0 clamp(1.5rem, 4vh, 3rem) var(--spacing-gutter);
+  }
+
+  /* The list already shows the number and title. */
+  [data-scene="live"] .chapter-panel .chapter-text > p:first-child,
+  [data-scene="live"] .chapter-panel h3 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  [data-scene="live"] .chapter-panel .chapter-text > p:nth-child(3) {
+    margin-top: 0;
+  }
+}
+
+@media (max-width: 47.99rem) {
+  /* Phones: scene above (drawn by the sticky layer), copy below it. */
+  [data-scene="live"] .process-copy {
+    position: absolute;
+    inset-inline: 0;
+    top: var(--scene-compact-bottom, calc(46svh + 1.5rem));
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    padding: 0 var(--spacing-gutter) 1rem;
+    overflow: hidden;
+  }
+
+  [data-scene="live"] .process-intro p {
+    display: none;
+  }
+
+  [data-scene="live"] .process-intro .type-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  [data-scene="live"] .chapter-list {
+    display: flex;
+    gap: 0.375rem;
+    border: 0;
+  }
+
+  [data-scene="live"] .chapter-link {
+    display: block;
+    padding: 0.4rem 0.7rem;
+    border: 1px solid var(--color-line);
+    border-radius: 999px;
+    color: var(--color-ink-muted);
+  }
+
+  [data-scene="live"] .chapter-link.is-current {
+    background: var(--color-ink);
+    border-color: var(--color-ink);
+    color: var(--color-paper);
+  }
+
+  [data-scene="live"] .chapter-link.is-current .chapter-link-meta {
+    color: var(--color-paper);
+  }
+
+  [data-scene="live"] .chapter-link-meta {
+    gap: 0.4rem;
+    font-size: 0.6875rem;
+  }
+
+  [data-scene="live"] .chapter-link-meta > span:first-child,
+  [data-scene="live"] .chapter-link-title {
+    display: none;
+  }
+
+  [data-scene="live"] .chapter-panel h3 {
+    font-size: 1.625rem;
+    margin-top: 0;
+  }
+
+  [data-scene="live"] .chapter-panel .chapter-text > p:first-child {
+    display: none;
+  }
+
+  [data-scene="live"] .chapter-panel .chapter-detail,
+  [data-scene="live"] .chapter-panel .chapter-note {
+    display: none;
+  }
+}
+
+/* Closing invitation ---------------------------------------------------------- */
+
+.contact {
+  /* "SOMETHING." is the longer line (5.70em); it takes about 70% of the width. */
+  --contact-measure: 8.15;
+  --contact-line2-em: 5.7;
+}
+
+.contact-title {
+  --opsz: 12;
+  font-size: calc((100cqw - 2 * var(--spacing-gutter)) / 5.95);
+}
+
+.contact-panel {
+  margin-top: clamp(1rem, 2.5cqw, 2rem);
+}
+
+.contact-raise,
+.contact-fillet {
+  display: none;
+}
+
+@media (min-width: 48rem) {
+  .contact-title {
+    --opsz: 16;
+    font-size: calc((100cqw - 2 * var(--spacing-gutter)) / var(--contact-measure));
+  }
+
+  .contact-panel {
+    --fs: calc((100cqw - 2 * var(--spacing-gutter)) / var(--contact-measure));
+    --raise-h: calc(var(--fs) * 0.8875 + clamp(1rem, 2.5cqw, 2rem));
+    --raise-left: calc(var(--fs) * var(--contact-line2-em) + clamp(1rem, 2.4cqw, 2.5rem));
+    --raise-r: clamp(1.75rem, 4.2cqw, 4.5rem);
+    --raise-fillet: clamp(0.75rem, 1.5cqw, 1.5rem);
+  }
+
+  .contact-raise {
+    display: block;
+    top: calc(-1 * var(--raise-h));
+    left: var(--raise-left);
+    height: calc(var(--raise-h) + 4rem);
+    border-radius: var(--raise-r) var(--raise-r) 0 0;
+  }
+
+  .contact-fillet {
+    display: block;
+    top: calc(-1 * var(--raise-fillet));
+    left: calc(var(--raise-left) - var(--raise-fillet));
+    width: var(--raise-fillet);
+    height: var(--raise-fillet);
+    background: radial-gradient(
+      circle at 0 0,
+      transparent calc(var(--raise-fillet) - 0.5px),
+      var(--color-graphite) var(--raise-fillet)
+    );
+  }
+}
+
+/* Laptop screens --------------------------------------------------------------- */
+
+.screen-root {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Motion safety net -------------------------------------------------------------- */
 
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -234,5 +531,6 @@ model-viewer {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
   }
 }
