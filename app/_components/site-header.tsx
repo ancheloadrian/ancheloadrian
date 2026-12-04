@@ -1,33 +1,32 @@
 import { navLinks, profile } from "../_lib/content";
-import LocalTime from "./local-time";
-import MobileMenu from "./mobile-menu";
-import { cx, shell } from "./ui";
 
-/** Sits on top of the hero rather than inside it, so it stays the page banner. */
+/**
+ * Small, quiet labels across the top: name on the left, a two-by-two anchor
+ * grid in the middle and Contact on the right, as in the reference.
+ */
 export default function SiteHeader() {
   return (
-    <header className="absolute inset-x-0 top-0 z-30 text-ink">
-      <div
-        className={cx(shell, "flex items-start justify-between gap-4 pt-4 lg:pt-6")}
-      >
-        <div className="flex gap-6 font-mono text-[0.7rem] leading-snug tracking-[0.14em] text-umber uppercase sm:gap-10">
-          <p>
-            Based in
-            <span className="block text-ink">{profile.location}</span>
-          </p>
-          <p>
-            Local time
-            <LocalTime className="block text-ink tabular-nums" />
-          </p>
-        </div>
+    <header className="absolute inset-x-0 top-0 z-40 text-ink">
+      <div className="grid grid-cols-[1fr_auto_1fr] items-start gap-4 px-gutter pt-4 sm:pt-5">
+        <a href="#top" className="type-label justify-self-start py-1 whitespace-nowrap">
+          <span className="sm:hidden" aria-hidden="true">
+            {profile.initials}
+          </span>
+          <span className="max-sm:sr-only">{profile.fullName}</span>
+        </a>
 
-        <nav aria-label="Main" className="hidden md:block">
-          <ul className="flex items-center gap-1 rounded-full bg-ink/[0.06] p-1">
-            {navLinks.map((link) => (
-              <li key={link.href}>
+        <nav aria-label="Main">
+          <ul className="grid grid-cols-2 gap-x-6 gap-y-1 sm:gap-x-10">
+            {navLinks.map((link, index) => (
+              <li key={link.href} className="relative">
+                {index === 0 && (
+                  <span aria-hidden="true" className="absolute top-1/2 -left-3 -translate-y-1/2 text-[0.5rem]">
+                    ▶
+                  </span>
+                )}
                 <a
                   href={link.href}
-                  className="block rounded-full px-4 py-2 text-sm font-semibold transition-colors duration-200 hover:bg-ink hover:text-sun"
+                  className="type-label block py-1 transition-opacity duration-200 hover:opacity-60"
                 >
                   {link.label}
                 </a>
@@ -36,7 +35,12 @@ export default function SiteHeader() {
           </ul>
         </nav>
 
-        <MobileMenu />
+        <a
+          href="#contact"
+          className="type-label justify-self-end py-1 transition-opacity duration-200 hover:opacity-60"
+        >
+          Contact
+        </a>
       </div>
     </header>
   );
