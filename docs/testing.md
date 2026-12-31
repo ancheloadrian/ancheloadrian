@@ -1,0 +1,78 @@
+# Testing
+
+There are no unit tests yet; the site is checked by the commands below and by
+looking at it. The `visual-qa` subagent runs the visual part and reports back.
+
+## Every change
+
+```bash
+npm run check     # tokens in sync, types, lint
+npm run build     # must stay "○ /  (Static)"
+```
+
+## Every copy change
+
+```bash
+npm run copy              # no colons, long dashes or double hyphens; title, headings, alt texts, structured data
+npm run copy -- --all     # then read it all once, in page order
+```
+
+## Visible changes: the QA matrix
+
+Run with a server up (`npm run dev`, or `npm run build && npm start` for exact
+production output):
+
+```bash
+npm run design:frames            # everything, or e.g.: npm run design:frames landing phone
+```
+
+Then open the changed frames and compare them with the previous ones (git shows
+the image diff). Check:
+
+| Where | Look for |
+| --- | --- |
+| Landing, every size | Thock's soles on the cap line of "ADRIAN!", nothing overlapping the tagline or "I'M", all five nav pills whole, no horizontal scroll |
+| Mid-jump | Thock visible on screen the whole way (not off the top) |
+| Workspace and each chapter, every size | title or tabs, copy, steps, buttons and note all on screen; Thock fully inside the panel, never over the laptop's display; the screen shows the right step; the copy block doesn't jump between chapters |
+| Work → contact, case study | no 3D left over the sections; cards and buttons line up; diagrams readable |
+| Visuals | the film and its timeline whole on the screen; clips, titles and playhead line up; the introduction level with the top of the frame, Video's button with its bottom; Images and 3D level with each other; the handle clear of Thock's face |
+| Between sections | the same distance everywhere (`--space-section` twice); no hole beside a short column |
+| No WebGL (`desktop-nowebgl-*`) | posters in the same places; the HTML screen pinned on the workspace poster |
+| Reduced motion (`desktop-reduced-*`) | no jump; cross-fade; nothing moving on its own |
+
+Also try by hand for interaction changes:
+
+- **Keyboard only**: Tab through the page (the skip link shows first), ←/→ on the tabs, the
+  fan, the film's playhead and the handles between two pictures; open a case
+  study (focus moves in), Escape (back to the same link).
+- **A case study both ways**: open it from its row, go on to the next, then Back (the same spot, the
+  same title in the tab); also with `/#work` in the address. Then open it in a new tab, and reload
+  one that is open: a page by itself, with a footer whose links lead home.
+- **A real phone**, if you can: the first scroll while the browser bars slide away
+  (nothing may jump), swipe the fan, tap Thock, scroll up in About (section bar).
+- **The pictures to compare**: drag with a mouse and with a finger, tap; scroll the page with a
+  finger that starts on them (the page moves, the handle doesn't).
+- **Jumps**: a nav link, the landing's centre card (Video, Images and 3D go to their own blocks), a tab, Top, Skip, a case study and
+  the browser's Back. Long jumps land at once; none races through the story.
+- **The film**: it plays when it comes on screen; pause, scroll away and back (still
+  paused); drag the playhead with a mouse and with a finger; scroll the page starting on the
+  tracks (the page moves, the film doesn't).
+- **Sizes** the frames don't cover: see `design/specs/07-responsive.md`.
+
+Use a phone's real viewport, not its screen: 390 × 664 for an iPhone 14 in Safari
+with its bars showing. Most layout problems found for 1.1.0 were invisible at
+390 × 844.
+
+Two things only show with the 3D under stress, from the browser console:
+`document.querySelector(".stage-canvas").getContext("webgl2").getExtension("WEBGL_lose_context")`
+(call `loseContext()`: the posters appear; `restoreContext()`: the scene returns), and
+CPU throttling in the performance panel (the picture softens, the scroll stays smooth).
+
+## Console
+
+`next dev` forwards browser errors to the terminal; the Next.js MCP server's
+`get_errors` shows them too. A change isn't done while the console has errors.
+
+## Before release
+
+All of the above, plus `docs/deployment.md`'s checklist.

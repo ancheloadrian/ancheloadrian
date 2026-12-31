@@ -1,77 +1,69 @@
-# Anchelo Adrian · Portfolio
+# Adrian Anchelo · Portfolio
 
-An editorial one-page portfolio built with Next.js, Tailwind CSS and React
-Three Fiber. Visitors meet a 3D portrait under a large serif headline; as they
-scroll, the same avatar turns to a laptop and the page follows one real
-feature (the Royal Crown Bearings enquiry list) through design, frontend,
-backend and delivery, then releases into the work gallery.
+A one-page portfolio, with a page for each case study: Thock (an ink-blue creature in an Esc-keycap helmet) stands
+on "HI, I'M / ADRIAN!", jumps down to a 3D MacBook as you scroll, and keeps it
+company through a walkthrough of one real feature. Then selected work, visuals (video, images
+and 3D), about, experience and contact.
 
-## Development
+![Landing](design/frames/desktop-01-landing.png)
+
+## Run it
 
 ```bash
+git init && git add -A && git commit -m "Start from 1.3.0"   # the Claude Code hooks compare against git
 npm install
-npm run dev        # http://localhost:3000
-npm run build      # production build (all pages are static)
-npm run lint
+npx playwright install chromium     # once, for the poster and design-frame scripts
+npm run dev                         # http://localhost:3000
 ```
 
-Add `?scene=static` or `?scene=live` to the URL to force a layout while
-testing. Without it, the 3D layout is used only when the visitor allows motion
-and the browser supports WebGL; everyone else gets the static layout (a
-composed portrait and flat previews of each chapter's screen).
+Node 20.9 or newer. Built with Next.js 16.5, React 19.3, three.js 0.187,
+Tailwind 4 and TypeScript; fonts are self-hosted, so builds need no network.
 
-## Where things live
-
-| What | File |
+| Command | |
 | --- | --- |
-| Name, contact details, about copy, experience, skills, projects, case studies | `app/_lib/content.ts` |
-| The four chapters, their copy, code excerpt and screen steps | `app/_lib/chapters.ts` |
-| Avatar file, orientation, neck bend, rig names, poster | `app/_lib/scene-config.ts` |
-| Colours and type | `app/globals.css` (tokens at the top) |
-| The laptop screens (recreated product UI) | `app/_screens/` |
-| Scroll timeline, camera, avatar and laptop | `app/_scene/` |
-| Sections | `app/_components/` |
-| Case study pages | `app/work/[slug]/page.tsx` |
+| `npm run dev` / `build` / `start` | develop, build (static), serve |
+| `npm run check` | tokens in sync, types, lint |
+| `npm run tokens` | `design/tokens.json` → CSS and TS |
+| `npm run posters` | re-render the 3D poster stills (dev running) |
+| `npm run brand` | remake the share card and icons (dev running) |
+| `npm run film` | render the demo film in Visuals (dev running, needs ffmpeg) |
+| `npm run copy` | check every word on the page: punctuation rules, title, headings, alt texts, structured data (server running) |
+| `npm run design:frames` | recapture the design reference frames (server running) |
+| `npm run design:thock`, `design:props` | re-render the model sheets (dev running) |
 
-## Replacing things
+## What's where
 
-**The avatar.** Put a GLB in `public/models/` and point `avatar.url` at it in
-`app/_lib/scene-config.ts`. Set `rotationY` so it faces +Z, and adjust
-`frame` (the chest-to-hair box the portrait shows). A rigged model is driven
-through its `Head`/`Neck` bones and, if present, ARKit eye morph targets
-(`eyeLookDown…`), so its eyes lead the turn. A single static mesh (like the
-current scan) is turned with a neck bend in the vertex shader; tune
-`neck.pivot` and the `blendFrom`/`blendTo` band if the collar twists. Then
-regenerate the poster so the static portrait matches:
+- `src/`: the site (`app/` routes, `ui/` components, `scene/` three.js, `screens/`
+  the laptop's screen, `content.ts` every word on the page).
+- `design/`: the design: tokens (source of truth), specs, reference frames,
+  Thock's character bible. Start at [design/README.md](design/README.md).
+- `docs/`: [version log](docs/VERSIONS.md), architecture, content rules, testing,
+  accessibility, performance, deployment, decisions. Start at [docs/README.md](docs/README.md).
 
-```bash
-npm run build && npm run start
-npm i --no-save playwright sharp
-npm run posters                          # writes public/images/portrait.webp
-```
+## Working with Claude Code
 
-**A project.** Edit its entry in `projects` in `content.ts`. To show a real
-screenshot instead of the schematic, add `image: "/images/your-shot.webp"` to
-its `preview`. Case studies for projects without a live link are in
-`caseStudies`.
+Open the folder in Claude Code; it reads [CLAUDE.md](CLAUDE.md) (which pulls in
+Next.js's own `AGENTS.md`). What's set up:
 
-**The walkthrough feature.** The chapter copy is in `chapters.ts`; the screen
-states are in `app/_screens/screen.tsx`. The scroll animation only reads the
-number of chapters and steps, so it does not change.
+- **House rules** in CLAUDE.md: every session that changes anything adds a
+  version entry to `docs/VERSIONS.md` and bumps `package.json`; every frontend
+  change is mirrored in `design/` in the same session.
+- **Hooks** (`.claude/settings.json`): at session start Claude is reminded of the
+  rules and the starting commit is recorded; before it finishes, a check sends it
+  back if the version entry, the version bump or the design update is missing.
+  They need git (see Run it).
+- **Skills** (`.claude/skills/`): `version-log`, `design-sync`, `frontend-change`,
+  `thock-and-3d`, `content-edit`, `visual-check`. Claude picks one up when a task
+  matches its description; you can also ask for one by name ("use the
+  design-sync skill").
+- **Subagents** (`.claude/agents/`): `copy-seo-editor` (improves the text and the SEO),
+  `content-guardian`, `design-sync-auditor`, `visual-qa`, `three-engineer`, `a11y-perf-reviewer`.
+  Ask for one by name, e.g. "have the copy-seo-editor agent go over the About section".
+- **MCP** (`.mcp.json`): `next-devtools` connects Claude Code to the running dev
+  server (errors, routes, compile issues). Claude Code asks you to approve it the
+  first time.
 
-**The headline font.** Headlines use Bodoni Moda (variable weight and optical
-size), body text uses Outfit and code uses JetBrains Mono, all self-hosted
-from `app/_fonts` under the SIL Open Font License. To use a licensed face,
-drop its WOFF2 into `app/_fonts`, point the `bodoni` loader in
-`app/layout.tsx` at it, and re-measure `--hero-measure` and `--line2-em` in
-`globals.css` (the width of each headline line in em).
-
-## Notes
-
-- The laptop screens are recreations of the Royal Crown Bearings interface
-  from its source code, labelled "Demo"; names, ids and messages on them are
-  sample data. Code excerpts are copied from that repository.
-- Herth+Buss, Vouch Sales and Brainsafe previews are labelled schematics drawn
-  from the CV, because those are client projects without public screenshots.
-- `/poster` renders only the portrait for the poster script. It is not linked
-  and is marked `noindex`.
+Good first prompts: "Run the visual-qa agent on everything", "Replace the demo film with
+my clip (see Visuals in docs/content.md)", "Put my before and after picture in the Images block",
+"Go through docs/deployment.md with me and put the site on ancheloadrian.com", "Add a project to Selected work with a
+diagram (see docs/content.md)".

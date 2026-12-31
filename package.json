@@ -1,30 +1,45 @@
 {
-  "name": "ancheloadrian",
-  "version": "0.1.0",
+  "name": "adrian-portfolio",
+  "version": "1.3.0",
   "private": true,
+  "description": "Adrian Anchelo's portfolio: a lomo-style landing with Thock, a scroll-driven MacBook walkthrough of one real feature, work, visuals, about and contact.",
+  "engines": {
+    "node": ">=20.9"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "posters": "node scripts/render-posters.mjs http://localhost:3000"
+    "typecheck": "next typegen && tsc --noEmit",
+    "check": "npm run tokens:check && npm run typecheck && npm run lint",
+    "tokens": "node scripts/tokens.mjs",
+    "tokens:check": "node scripts/tokens.mjs --check",
+    "posters": "node scripts/posters.mjs",
+    "brand": "node scripts/brand.mjs",
+    "film": "node scripts/film.mjs",
+    "copy": "node scripts/copy-check.mjs",
+    "design:frames": "node scripts/design-frames.mjs",
+    "design:thock": "node scripts/sheets.mjs thock",
+    "design:props": "node scripts/sheets.mjs props"
   },
   "dependencies": {
-    "@react-three/fiber": "^9.8.2",
-    "next": "^16.3.4",
-    "react": "19.2.4",
-    "react-dom": "19.2.4",
-    "three": "^0.187.0"
+    "next": "16.5.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "three": "0.187.0"
   },
   "devDependencies": {
-    "@tailwindcss/postcss": "^4",
+    "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@types/three": "^0.187.0",
-    "eslint": "^9",
-    "eslint-config-next": "16.2.4",
-    "tailwindcss": "^4",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.0",
+    "playwright": "^1.65.2",
+    "sharp": "^0.35.6",
+    "tailwindcss": "4.3.3",
     "typescript": "^5"
   }
 }

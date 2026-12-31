@@ -1,0 +1,599 @@
+/* VOICE   playful and confident, like a toy-brand landing page, with an engineer's precision underneath.
+   IDEA    a lomo-style poster: a giant greeting with Thock (the keyboard portfolio's mascot) standing on the words,
+           who then jumps down to a MacBook and keeps it company through one real feature, chapter by chapter.
+   PICTURE Thock in his Esc-keycap helmet, a silver MacBook, the lime cursor and a clapperboard.
+   COLOUR and TYPE  paper, ink, mist, graphite; lime only marks what is active, clickable or the one thing to notice.
+           Host Grotesk 800 tightly tracked for display (closest free cut to the lomo headline), JetBrains Mono for code.
+   LAYOUT  the landing screen is one composition scaled by --W so it always fits the first screen. */
+@import "tailwindcss";
+@source "../";
+
+/* Colours, fonts, easing and layout constants: generated from design/tokens.json. */
+@import "./tokens.css";
+
+html { background: var(--paper); scroll-behavior: smooth; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.55 var(--font-sans); overflow-x: clip; -webkit-font-smoothing: antialiased; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation: none !important; transition: none !important; } }
+::selection { background: var(--lime); color: var(--ink); }
+a { color: inherit; }
+/* Hover styles sit in (hover: hover) throughout, so a tap on a phone never leaves one stuck on.
+   What a tap gets instead is a small press. */
+.btn, .jump-btn, .tab, .talk, .fan-arrow, .nav-pills a, .section-bar a { -webkit-tap-highlight-color: transparent; }
+:is(.btn, .jump-btn, .tab, .talk, .fan-arrow, .nav-pills a):active { scale: 0.96; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 6px; }
+p, li, dd, figcaption { text-wrap: pretty; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* the first stop for the Tab key: out of sight until it has the focus */
+.skip { position: fixed; z-index: 90; left: 12px; top: 12px; padding: 12px 18px; border-radius: 999px; background: var(--lime); color: var(--ink); font-weight: 700; text-decoration: none; }
+.skip:not(:focus) { clip-path: inset(50%); }
+.display { font-weight: 800; letter-spacing: var(--tracking-title); line-height: 0.88; text-transform: uppercase; }
+
+/* ---------------------------------------------------------------- stage (3D layer) */
+/* Viewport units: layout uses svh (the smallest viewport, so nothing sits under a phone's
+   browser bars and nothing moves when they slide away); the 3D layer uses lvh (the largest,
+   so the canvas always covers the screen and never has to resize while scrolling). No dvh. */
+.story { position: relative; --lead: 0px; }
+/* The layer travels with the page for the first --lead px (set by src/timeline.ts: Thock's
+   take-off point), then pins. While it travels, Thock and the props are locked to the
+   headline by the browser's own scrolling, with no script in between. It is --lead taller
+   than the screen so it still covers the screen once pinned at -lead. */
+.stage { position: sticky; top: calc(var(--lead) * -1); height: calc(100vh + var(--lead)); height: calc(100lvh + var(--lead)); margin-bottom: calc(-100vh - var(--lead)); margin-bottom: calc(-100lvh - var(--lead)); z-index: 30; pointer-events: none; overflow: hidden; contain: strict; }
+.stage-canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.5s var(--ease); }
+html[data-scene="live"] .stage-canvas { opacity: 1; }
+.stage-screen { position: absolute; left: 0; top: 0; width: 960px; height: 600px; transform-origin: 0 0; visibility: hidden; border-radius: 10px 10px 0 0; overflow: hidden; backface-visibility: hidden; }
+html:not([data-scene="live"]) .stage-screen { visibility: hidden !important; } /* only over a laptop that is there */
+.stage-screen::after, .static-screen::after { content: ""; position: absolute; inset: 0; z-index: 90; pointer-events: none; background: linear-gradient(118deg, rgba(255,255,255,0.13) 0%, rgba(255,255,255,0.05) 26%, rgba(255,255,255,0) 44%), linear-gradient(180deg, rgba(0,0,0,0.12), rgba(0,0,0,0) 8%); }
+.stage-screen .notch, .static-screen .notch { position: absolute; top: 0; left: 50%; width: 112px; height: 26px; margin-left: -56px; background: #000; border-radius: 0 0 12px 12px; z-index: 80; }
+.poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transition: opacity 0.5s var(--ease); pointer-events: none; user-select: none; }
+html[data-scene="live"] .poster { opacity: 0; }
+/* Short labels where the walkthrough's column is narrow: tablets, phones, phones on their side. */
+.compact-only, .note-short { display: none; }
+@media (max-width: 1240px), (max-height: 520px) { .wide-only { display: none; } .compact-only { display: inline; } }
+
+/* ---------------------------------------------------------------- landing */
+/* --W (tokens.css) is the composition's width. On a screen taller than the composition (a tablet held
+   upright) the landing ends where the composition does, instead of leaving a blank band. */
+.hero { position: relative; z-index: 1; height: 100vh; height: min(100svh, var(--W)); min-height: min(560px, var(--W)); overflow: clip; }
+.hero-comp { position: relative; width: var(--W); height: 100%; margin: 0 auto; }
+.rings { position: absolute; inset: 0; pointer-events: none; }
+.rings i { position: absolute; left: calc(var(--W) * 0.5); top: calc(var(--W) * 0.43); border: 1px dashed var(--line); border-radius: 50%; translate: -50% -50%; }
+.rings i:nth-child(1) { width: calc(var(--W) * 0.5); height: calc(var(--W) * 0.5); }
+.rings i:nth-child(2) { width: calc(var(--W) * 0.74); height: calc(var(--W) * 0.74); }
+.rings i:nth-child(3) { width: calc(var(--W) * 0.98); height: calc(var(--W) * 0.98); }
+.rings i:nth-child(4) { width: calc(var(--W) * 1.3); height: calc(var(--W) * 1.3); }
+
+/* As wide as the composition, but never too narrow for its links (a phone on its side has a small --W). */
+.nav { position: absolute; left: 50%; translate: -50% 0; width: max(calc(var(--W) * 0.934), min(100vw - 36px, 760px)); top: max(18px, calc(var(--W) * 0.022)); display: flex; align-items: center; gap: 16px; z-index: 40; }
+.logo { display: inline-flex; align-items: flex-start; gap: 2px; font-weight: 800; letter-spacing: -0.065em; font-size: clamp(24px, calc(var(--W) * 0.026), 38px); line-height: 1; text-decoration: none; }
+/* the badge is lime wherever the logo is: on the landing, in a case study and in the footer */
+.logo b { font-size: 9px; line-height: 1; letter-spacing: 0; font-weight: 700; background: var(--lime); color: var(--ink); border-radius: 99px; padding: 3px 5px 3px; margin-top: -2px; }
+.nav-pills { display: flex; gap: 10px; margin: 0 auto; }
+.nav-pills a { display: inline-flex; align-items: center; height: 38px; padding: 0 14px; border-radius: 8px; background: var(--pill); font-size: 15px; font-weight: 500; letter-spacing: -0.01em; text-decoration: none; transition: background-color 0.2s, scale 0.15s; }
+@media (hover: hover) { .nav-pills a:hover { background: var(--lime); } }
+.nav-cv { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 4px; white-space: nowrap; font-size: 15px; font-weight: 600; letter-spacing: -0.01em; background: none; border: 0; cursor: pointer; color: var(--ink); text-decoration: none; }
+.nav-cv svg { width: 16px; height: 16px; }
+@media (hover: hover) { .nav-cv:hover span { text-decoration: underline; text-underline-offset: 4px; } }
+
+/* on the same edge as the logo and the H of the headline, which it introduces */
+.tagline { position: absolute; left: calc(var(--W) * 0.0355); top: calc(var(--W) * 0.158); margin: 0; font-size: calc(var(--W) * 0.0306); line-height: 1.12; font-weight: 700; letter-spacing: -0.035em; z-index: 2; }
+.tagline span { display: block; white-space: nowrap; }
+.headline { margin: 0; font-weight: 800; letter-spacing: var(--tracking-headline); font-size: calc(var(--W) * 0.148); line-height: 1; }
+.headline .l1, .headline .l2 { position: absolute; white-space: nowrap; z-index: 2; }
+.headline .l1 { left: calc(var(--W) * 0.03); top: calc(var(--W) * 0.2378); }
+.headline .l2 { left: calc(var(--W) * 0.3); top: calc(var(--W) * 0.3548); }
+.slot { position: absolute; pointer-events: none; }
+/* Thock's box (soles to helmet, mitt to mitt): his soles sit on the cap line of the second line, over the D and R */
+.slot-thock { left: calc(var(--W) * (0.4845 - 0.0989)); top: calc(var(--W) * (0.3762 - 0.168)); width: calc(var(--W) * 0.1978); height: calc(var(--W) * 0.168); z-index: 3; pointer-events: auto; cursor: pointer; }
+.slot-thock, .panel { touch-action: manipulation; -webkit-tap-highlight-color: transparent; } /* tap him and he cheers (src/scene/stage.ts) */
+/* The floating props: the clapperboard up right, the cursor down left. */
+.slot-a { left: calc(var(--W) * (0.836 - 0.056)); top: calc(var(--W) * (0.172 - 0.056)); width: calc(var(--W) * 0.112); height: calc(var(--W) * 0.112); }
+.slot-b { left: calc(var(--W) * (0.14 - 0.048)); top: calc(var(--W) * (0.5 - 0.048)); width: calc(var(--W) * 0.096); height: calc(var(--W) * 0.096); }
+.talk { position: absolute; left: calc(var(--W) * 0.6); top: calc(var(--W) * 0.226); width: calc(var(--W) * 0.142); min-width: 112px; height: calc(var(--W) * 0.09); min-height: 44px; white-space: nowrap; border-radius: 999px; background: var(--ink); color: var(--paper); rotate: -6deg; display: flex; align-items: center; justify-content: flex-end; padding-right: calc(var(--W) * 0.024); gap: 8px; font-size: max(15px, calc(var(--W) * 0.0152)); font-weight: 700; letter-spacing: -0.03em; text-decoration: none; z-index: 2; transition: background-color 0.25s, color 0.25s, scale 0.15s; }
+@media (hover: hover) { .talk:hover { background: var(--lime); color: var(--ink); } }
+.talk svg { width: 0.95em; height: 0.95em; }
+
+/* the fan of cards */
+.fan { position: absolute; inset: 0; pointer-events: none; z-index: 4; }
+.fan-cards { position: absolute; left: calc(var(--W) * 0.506); top: calc(var(--W) * 0.5576); width: 0; height: 0; }
+.fan-card { pointer-events: auto; touch-action: pan-y; -webkit-tap-highlight-color: transparent; position: absolute; left: calc(var(--W) * -0.1145); top: 0; width: calc(var(--W) * 0.229); height: calc(var(--W) * 0.34); border-radius: calc(var(--W) * 0.026); border: 0; cursor: pointer; transform-origin: 50% 100%; transition: transform 0.7s var(--ease), background-color 0.5s, color 0.5s, opacity 0.5s; text-align: center; font: inherit; color: var(--ink); background: var(--mist); padding: 0; }
+.fan-card.center { z-index: 3; background: var(--lime); transform: none; }
+.fan-card.left { z-index: 2; background: var(--graphite); color: var(--paper); transform: translate(calc(var(--W) * -0.17), calc(var(--W) * 0.045)) rotate(-14deg); }
+.fan-card.right { z-index: 2; background: var(--mist); transform: translate(calc(var(--W) * 0.17), calc(var(--W) * 0.045)) rotate(14deg); }
+.fan-card.back { z-index: 1; transform: translateY(calc(var(--W) * 0.14)) scale(0.85); opacity: 0; pointer-events: none; }
+/* on the card's right shoulder, breaking its outline */
+.fan-obj { position: absolute; left: 50%; top: calc(var(--W) * -0.05); width: calc(var(--W) * 0.12); height: calc(var(--W) * 0.12); object-fit: contain; opacity: 0; transition: opacity 0.4s, transform 0.7s var(--ease); transform: translateY(14px) scale(0.85); pointer-events: none; }
+.fan-card.center .fan-obj { opacity: 1; transform: none; }
+/* on its left shoulder: the card is a way in, not just a label */
+.fan-go { position: absolute; left: calc(var(--W) * 0.018); top: calc(var(--W) * 0.018); width: calc(var(--W) * 0.034); height: calc(var(--W) * 0.034); border-radius: 50%; display: grid; place-items: center; background: var(--ink); color: var(--lime); opacity: 0; transition: opacity 0.3s, translate 0.3s var(--ease); }
+.fan-go svg { width: 58%; height: 58%; }
+.fan-card.center .fan-go { opacity: 1; }
+.fan-title { position: absolute; left: 0; right: 0; top: calc(var(--W) * 0.105); font-weight: 800; font-size: calc(var(--W) * 0.039); letter-spacing: -0.06em; line-height: 1; transition: opacity 0.3s; }
+.fan-desc { position: absolute; left: 14%; right: 14%; top: calc(var(--W) * 0.165); font-size: max(13px, calc(var(--W) * 0.0113)); font-weight: 600; line-height: 1.3; letter-spacing: -0.01em; text-wrap: balance; transition: opacity 0.3s; }
+.fan-side { position: absolute; top: calc(var(--W) * 0.04); writing-mode: vertical-rl; font-weight: 800; font-size: calc(var(--W) * 0.036); letter-spacing: -0.06em; line-height: 1; opacity: 0; transition: opacity 0.3s; }
+.fan-card.left .fan-side { left: 16%; opacity: 1; }
+.fan-card.right .fan-side { right: 16%; opacity: 1; }
+.fan-card:not(.center) .fan-title, .fan-card:not(.center) .fan-desc { opacity: 0; }
+.fan-card.center .fan-side { opacity: 0; }
+@media (hover: hover) { .fan-card.center:hover { transform: translateY(-6px); } .fan-card.center:hover .fan-go { translate: 0 4px; } }
+.fan-arrow { pointer-events: auto; position: absolute; width: max(46px, calc(var(--W) * 0.0517)); height: max(46px, calc(var(--W) * 0.0517)); border-radius: 50%; border: 1.5px solid var(--ink); background: transparent; display: grid; place-items: center; cursor: pointer; color: var(--ink); translate: -50% -50%; transition: background-color 0.2s, scale 0.15s; }
+@media (hover: hover) { .fan-arrow:hover { background: var(--lime); } }
+.fan-arrow svg { width: 42%; height: 42%; }
+.fan-arrow.prev { left: calc(var(--W) * 0.1196); top: calc(var(--W) * 0.7171); }
+.fan-arrow.next { left: calc(var(--W) * 0.8752); top: calc(var(--W) * 0.7201); }
+
+/* Phones on their side: the desktop composition, with a nav that clears the tagline and fits the width. */
+@media (max-height: 520px) and (orientation: landscape) {
+  .nav { top: 8px; }
+  .nav-pills a { height: 32px; }
+  .nav-cv { height: 36px; }
+  /* the cards are small here: the name is enough, and the arrows stand clear of them */
+  .fan-desc { display: none; }
+  .fan-arrow.prev { left: calc(var(--W) * 0.06); }
+  .fan-arrow.next { left: calc(var(--W) * 0.94); }
+  /* "Let's talk" keeps a size a finger can hit, so the clapperboard makes room for it */
+  .slot-a { left: calc(var(--W) * 0.85); }
+}
+@media (max-width: 760px) and (orientation: landscape) {
+  .nav { gap: 10px; }
+  .nav-pills { gap: 6px; }
+  .nav-pills a { padding: 0 clamp(6px, 1.2vw, 9px); font-size: clamp(12px, 2vw, 13.5px); }
+  .nav-cv { font-size: clamp(13px, 2.1vw, 14px); gap: 5px; }
+}
+/* Fingers get more room than the eye sees: the small controls reach a few pixels past their edges
+   (44px tall in all), into the gap around them. */
+@media (pointer: coarse) {
+  .nav-pills a, .tab, .jump-btn, .cbox .btn, .logo { position: relative; }
+  .nav-pills a::after, .tab::after, .jump-btn::after, .cbox .btn::after, .logo::after { content: ""; position: absolute; inset: -4px 0; }
+  .logo::after { inset: -10px 0; }
+}
+/* Phones held upright: a taller composition, one column. */
+@media (max-width: 760px) and (orientation: portrait) {
+  .hero { --W: 100vw; height: auto; min-height: 0; }
+  .hero-comp { height: calc(var(--W) * 1.86); }
+  .rings i { top: calc(var(--W) * 0.78); }
+  .nav { top: 16px; left: 5vw; right: 5vw; width: auto; translate: none; flex-wrap: wrap; row-gap: 12px; }
+  /* all five pills share one row, whatever the phone's width */
+  .nav-pills { order: 3; width: 100%; margin: 0; gap: 5px; }
+  .nav-pills a { flex: 1 1 auto; justify-content: center; min-width: 0; height: 36px; padding: 0 4px; font-size: clamp(12.5px, 3.6vw, 14px); }
+  .nav-cv { margin-left: auto; }
+  .tagline { left: 5.8vw; top: calc(var(--W) * 0.37); font-size: calc(var(--W) * 0.056); }
+  .headline { font-size: calc(var(--W) * 0.2); }
+  .headline .l1 { left: 5vw; top: calc(var(--W) * 0.66); }
+  .headline .l2 { left: 16.5vw; top: calc(var(--W) * 0.84); }
+  .slot-thock { left: calc(var(--W) * (0.72 - 0.1884)); top: calc(var(--W) * (0.8682 - 0.32)); width: calc(var(--W) * 0.3768); height: calc(var(--W) * 0.32); }
+  .slot-a { left: calc(var(--W) * 0.735); top: max(calc(var(--W) * 0.3), 106px); /* clear of the nav on the narrowest phones */ width: calc(var(--W) * 0.215); height: calc(var(--W) * 0.215); }
+  .slot-b { left: calc(var(--W) * 0.75); top: calc(var(--W) * 1.01); width: calc(var(--W) * 0.19); height: calc(var(--W) * 0.19); }
+  .talk { left: calc(var(--W) * 0.06); top: calc(var(--W) * 1.032); width: calc(var(--W) * 0.35); min-width: 0; height: calc(var(--W) * 0.12); font-size: 15px; justify-content: center; padding: 0; rotate: -5deg; }
+  .fan-cards { left: 50%; top: calc(var(--W) * 1.17); }
+  .fan-card { left: calc(var(--W) * -0.22); width: calc(var(--W) * 0.44); height: calc(var(--W) * 0.62); border-radius: 22px; }
+  .fan-card.left { transform: translate(calc(var(--W) * -0.3), calc(var(--W) * 0.06)) rotate(-13deg); }
+  .fan-card.right { transform: translate(calc(var(--W) * 0.3), calc(var(--W) * 0.06)) rotate(13deg); }
+  .fan-obj { width: calc(var(--W) * 0.22); height: calc(var(--W) * 0.22); top: calc(var(--W) * -0.09); }
+  .fan-title { top: calc(var(--W) * 0.2); font-size: calc(var(--W) * 0.075); }
+  .fan-desc { top: calc(var(--W) * 0.31); font-size: 13px; left: 10%; right: 10%; }
+  .fan-go { left: calc(var(--W) * 0.034); top: calc(var(--W) * 0.034); width: calc(var(--W) * 0.072); height: calc(var(--W) * 0.072); }
+  /* the outer half of the side cards is off the screen: their names go on the inner half */
+  .fan-side { font-size: calc(var(--W) * 0.07); }
+  .fan-card.left .fan-side { left: 48%; }
+  .fan-card.right .fan-side { right: 48%; }
+  .fan-arrow { z-index: 5; background: var(--paper); }
+  .fan-arrow.prev { left: calc(var(--W) * 0.1); top: calc(var(--W) * 1.62); }
+  .fan-arrow.next { left: calc(var(--W) * 0.9); top: calc(var(--W) * 1.62); }
+}
+
+/* ---------------------------------------------------------------- process */
+.process { position: relative; z-index: 1; }
+.process-sticky { position: sticky; top: 0; height: 100vh; height: 100svh; display: grid; grid-template-columns: minmax(0, 0.74fr) minmax(0, 1.26fr); gap: clamp(20px, 3vw, 56px); align-items: center; padding: 0 var(--gut); max-width: 1720px; margin: 0 auto; }
+.process-segments { margin-top: -100vh; margin-top: -100svh; }
+.process-segments [data-segment="hold"] { height: 70vh; }
+.process-segments .segment { height: 130vh; }
+.process-segments .tail { height: 110vh; }
+/* The column is sized from the screen's height as well as its width, so a 650px-tall laptop
+   window still gets the title, the chapter, its detail card and the controls. */
+.process-copy { --gap: clamp(10px, 1.9vh, 16px); display: grid; gap: var(--gap); align-content: center; max-width: 560px; }
+.process-title { margin: 0; font-size: clamp(28px, min(3.6vw, 6.2vh), 56px); }
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.tab { height: 40px; padding: 0 15px; border-radius: 8px; background: var(--pill); border: 0; color: var(--ink); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; transition: background-color 0.3s, scale 0.15s; }
+.tab[aria-selected="true"] { background: var(--lime); }
+@media (hover: hover) { .tab:hover { background: #dcdcd7; } .tab[aria-selected="true"]:hover { background: var(--lime); } }
+/* The intro and every chapter share one grid cell, so the column keeps the height of the
+   tallest and nothing jumps when the chapter changes; the active one fades up, the rest are hidden. */
+.chapters { display: grid; }
+.chapter { grid-area: 1 / 1; display: flex; flex-direction: column; gap: var(--gap); visibility: hidden; opacity: 0; transform: translateY(10px); transition: opacity 0.25s var(--ease), transform 0.4s var(--ease), visibility 0s linear 0.25s; }
+.chapter.is-active { visibility: visible; opacity: 1; transform: none; transition: opacity 0.45s var(--ease) 0.1s, transform 0.5s var(--ease) 0.1s, visibility 0s; }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+.chapter h3 { margin: 0; font-size: clamp(24px, min(3vw, 5vh), 44px); }
+.chapter-summary { margin: 0; font-size: clamp(15px, calc(1.2vh + 8.5px), 18px); line-height: 1.5; max-width: 54ch; }
+/* Before the first chapter: what the walkthrough is, and a cue where the steps bar will be.
+   It carries the section title where that is out of sight (stacked and short layouts). */
+.chapter .intro-title { display: none; margin: 0; }
+.chapter-intro .chapter-summary { font-size: clamp(16px, calc(1.6vh + 8px), 21px); line-height: 1.42; }
+.scroll-cue { margin: auto 0 0; display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; }
+.scroll-cue svg { width: 15px; height: 15px; animation: nudge 1.6s var(--ease) infinite; }
+@keyframes nudge { 0%, 100% { transform: none; } 50% { transform: translateY(4px); } }
+.detail { border-radius: 18px; background: #efefeb; padding: clamp(12px, 2vh, 16px) 18px; display: grid; gap: 8px; }
+.detail p { margin: 0; font-size: clamp(14.5px, calc(1vh + 8px), 16px); }
+.detail .detail-title { font-size: 13px; font-weight: 700; color: var(--muted); }
+.detail ol, .detail ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: 14.5px; line-height: 1.45; }
+.detail li { display: grid; grid-template-columns: 16px 1fr; gap: 6px; }
+.detail li::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--ink); margin-top: 7px; }
+.detail.code { container-type: inline-size; background: #0b0e14; color: #d7dce4; }
+.detail.code .detail-title { color: #8b95a8; }
+.detail.code pre { margin: 0; overflow-x: auto; }
+@container (max-width: 374px) {
+  .detail.code pre { white-space: pre-wrap; }
+  .detail.code pre > span > span { min-width: 0; padding-left: 4ch; text-indent: -4ch; } /* a wrapped line hangs */
+}
+/* the steps bar sits at the bottom of the shared cell, so it never moves between chapters */
+.steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: auto; }
+.steps span { display: grid; gap: 6px; align-content: start; font-size: 13px; font-weight: 600; color: var(--muted); }
+.steps span::before { content: ""; height: 5px; border-radius: 9px; background: #d8d9d4; transition: background-color 0.4s; }
+.steps span.on { color: var(--ink); }
+.steps span.on::before { background: var(--ink); }
+.steps span.now::before { background: var(--lime); box-shadow: inset 0 0 0 1.5px var(--ink); }
+.process-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 14px; }
+.jump { display: flex; flex-wrap: wrap; gap: 8px; }
+.jump-btn { display: inline-flex; align-items: center; gap: 7px; min-height: 42px; padding: 0 16px; border-radius: 999px; border: 1.5px solid var(--ink); background: transparent; color: var(--ink); font: inherit; font-size: 14.5px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; cursor: pointer; transition: background-color 0.2s, scale 0.15s; }
+.jump-btn svg { width: 15px; height: 15px; }
+@media (hover: hover) { .jump-btn:hover { background: var(--lime); } }
+/* the full note gets its own line; the short one sits beside the buttons */
+.demo-note { margin: 0; flex: 1 1 100%; font-size: 13px; color: var(--muted); }
+@media (max-width: 1240px), (max-height: 700px) { .note-long { display: none; } .note-short { display: inline; } .demo-note { flex: 0 1 auto; } }
+.panel { position: relative; height: min(84svh, 800px); border-radius: 36px; background: var(--mist); overflow: hidden; }
+.panel .rings i { left: 50%; top: 52%; border-color: #cbccc7; }
+.panel .rings i:nth-child(1) { width: 46%; aspect-ratio: 1; height: auto; }
+.panel .rings i:nth-child(2) { width: 72%; aspect-ratio: 1; height: auto; }
+.panel .rings i:nth-child(3) { width: 98%; aspect-ratio: 1; height: auto; }
+.panel .rings i:nth-child(4) { display: none; }
+.static-screen { position: absolute; left: 0; top: 0; width: 960px; height: 600px; transform-origin: 0 0; border-radius: 10px 10px 0 0; overflow: hidden; display: none; }
+html[data-scene="static"] .static-screen { display: block; }
+
+/* Not enough height for the detail card beside the laptop: it goes first (the laptop screen
+   shows the same decision being made). */
+@media (max-height: 540px), (max-width: 1240px) and (max-height: 700px), (max-width: 1100px) and (max-height: 740px) { .detail { display: none; } }
+/* A narrow column (small laptops, tablets on their side): the four tabs share one row. */
+@media (max-width: 1240px) {
+  .tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .tab { padding: 0 4px; font-size: 14.5px; white-space: nowrap; }
+}
+
+/* Phones on their side: two columns still, everything a size down, the section title left out. */
+@media (max-height: 520px) and (orientation: landscape) {
+  .process-sticky { grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr); gap: 16px; }
+  .process-copy { --gap: 8px; }
+  .process-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } /* still there for screen readers */
+  .chapter .intro-title { display: block; }
+  .tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+  .tab { height: 32px; padding: 0 2px; font-size: clamp(10.5px, 1.9vw, 12.5px); white-space: nowrap; }
+  .chapter h3, .chapter .intro-title { font-size: 22px; }
+  .chapter-summary, .chapter-intro .chapter-summary { font-size: 14px; line-height: 1.4; }
+  .steps span { font-size: clamp(10.5px, 1.6vw, 11.5px); }
+  .scroll-cue { font-size: 12.5px; }
+  .process-foot { gap: 6px 10px; }
+  .jump { gap: 6px; }
+  .jump-btn { min-height: 34px; padding: 0 12px; font-size: 13px; }
+  .demo-note { font-size: 11.5px; }
+  .panel { height: calc(100svh - 20px); border-radius: 24px; }
+}
+@media (max-height: 360px) and (orientation: landscape) { .chapter:not(.chapter-intro) h3, .demo-note { display: none; } }
+
+/* Stacked (phones and tablets held upright; the same condition as STACKED_QUERY in
+   src/timeline.ts): the laptop on top, as tall as the screen allows, and a fixed-height
+   column of copy under it. */
+@media (max-width: 1100px) and (orientation: portrait) {
+  /* on a tall screen the panel stops growing, and what is left is shared above and below */
+  .process-sticky { display: flex; flex-direction: column; justify-content: center; align-items: stretch; gap: 10px; padding: 10px var(--gut) 8px; overflow: hidden; }
+  .panel { order: 1; flex: 1 1 0; height: auto; min-height: 170px; max-height: 128vw; border-radius: 26px; }
+  .process-copy { order: 2; flex: none; --gap: 10px; max-width: none; }
+  .process-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .detail { display: none; }
+  .chapter .intro-title { display: block; }
+  .tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .tab { height: 36px; padding: 0 4px; font-size: 13.5px; white-space: nowrap; }
+  .chapter { gap: 8px; }
+  .steps { padding-top: 6px; } /* off the last line of the summary */
+  .chapter h3, .chapter .intro-title { font-size: 25px; }
+  .chapter-summary, .chapter-intro .chapter-summary { font-size: 15px; line-height: 1.45; max-width: none; }
+  .steps span { font-size: clamp(10.5px, 3.15vw, 12px); letter-spacing: -0.015em; white-space: nowrap; } /* one line each, or the bar would move between chapters */
+  .scroll-cue { font-size: 13px; }
+  .process-foot { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px; }
+  .jump { display: contents; }
+  .jump-btn { min-height: 38px; padding: 0 12px; font-size: 13.5px; }
+  .jump-btn:first-child { order: 1; }
+  .demo-note { order: 2; text-align: center; font-size: 12px; }
+  .jump-btn:last-child { order: 3; }
+  .process-segments .segment { height: 115vh; }
+}
+/* The shortest phones (an iPhone SE with its browser bars showing): the selected tab already
+   names the chapter, so the heading goes and the laptop gets the room. */
+@media (max-width: 760px) and (max-height: 600px) and (orientation: portrait) { .chapter:not(.chapter-intro) h3 { display: none; } .chapter-summary, .chapter-intro .chapter-summary { font-size: 14.5px; } }
+/* Tablets held upright: the same stack with room for the detail card and larger type. */
+@media (min-width: 761px) and (max-width: 1100px) and (orientation: portrait) {
+  .process-sticky { gap: 16px; padding: 16px var(--gut) 14px; }
+  .panel { max-height: none; }
+  .process-copy { --gap: 14px; }
+  .detail { display: grid; }
+  .tab { height: 42px; font-size: 15px; }
+  .chapter { gap: 10px; }
+  .chapter h3, .chapter .intro-title { font-size: 32px; }
+  .chapter-summary, .chapter-intro .chapter-summary { font-size: 17px; }
+  .steps span { font-size: 13px; }
+  .scroll-cue { font-size: 14px; }
+  .jump-btn { min-height: 42px; padding: 0 16px; font-size: 14.5px; }
+  .demo-note { font-size: 13px; }
+}
+
+/* ---------------------------------------------------------------- sections */
+/* One rhythm for everything after the walkthrough (tokens.css). --space-section sits above and below
+   every section, so neighbours are always twice that apart; --space-title between a title and what
+   it introduces; --space-row either side of a row's rule. A section's first and last rows add
+   nothing of their own, or the gaps would stack up. */
+.band { position: relative; z-index: 1; padding: var(--space-section) var(--gut); max-width: 1720px; margin: 0 auto; }
+.band-head { margin-bottom: var(--space-title); }
+.band-head p { margin: clamp(10px, 1vw, 16px) 0 0; max-width: 60em; font-size: 17px; font-weight: 600; line-height: 1.4; letter-spacing: -0.01em; color: var(--muted); }
+.big { margin: 0; font-size: clamp(56px, 11vw, 190px); }
+
+.project { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 64px); align-items: center; padding: var(--space-row) 0; border-top: 1.5px solid var(--ink); }
+.band-head + .project { border-top: 0; padding-top: 0; }
+.project:last-child { padding-bottom: 0; }
+/* every other row mirrors, and the frame keeps the wider column */
+.project.flip { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); }
+.project.flip .frame { order: 2; }
+.frame { margin: 0; border-radius: 30px; background: var(--mist); padding: clamp(14px, 2.2vw, 30px); padding-bottom: clamp(12px, 1.4vw, 20px); overflow: hidden; }
+.frame-inner { border-radius: 14px; overflow: hidden; box-shadow: 0 30px 60px -30px rgba(0,0,0,0.45); background: #05080f; }
+.frame-inner img { display: block; width: 100%; height: auto; }
+.frame-inner.diagram { container-type: inline-size; border-radius: 18px; background: var(--paper); box-shadow: none; padding: clamp(14px, 2vw, 28px); }
+.frame figcaption { margin: clamp(10px, 1.3vw, 16px) 4px 0; font-size: 13px; line-height: 1.4; font-weight: 500; color: #55554f; }
+
+/* Diagrams (src/ui/diagrams.tsx). Three bands joined by wires; the breakpoint below is the
+   width of the frame, not the screen, so a card and a case study lay out by their own room. */
+.flow { --wire: 24px; display: grid; gap: var(--wire); }
+.flow b { font-size: 16px; font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; }
+.flow span { font-size: 13.5px; line-height: 1.35; text-wrap: pretty; }
+.flow-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; }
+.flow-box { position: relative; display: grid; gap: 3px; align-content: start; border-radius: 14px; background: var(--mist); padding: 13px 15px; }
+.flow-box > span { color: #55554f; }
+.flow-box.hot { background: var(--lime); }
+.flow-box.hot > span { color: var(--ink); }
+.flow-box i { font-style: normal; font-size: 13px; font-weight: 600; line-height: 1.2; border-radius: 8px; background: var(--paper); padding: 7px 10px; }
+.flow-box > b + i { margin-top: 6px; }
+.above .flow-box::after, .below .flow-box::before { content: ""; position: absolute; left: calc(50% - 1px); width: 2px; height: var(--wire); background: var(--ink); }
+.above .flow-box::after { top: 100%; }
+.below .flow-box::before { bottom: 100%; }
+.flow-core { position: relative; display: grid; gap: 3px; border-radius: 18px; background: var(--ink); color: var(--paper); padding: 16px; }
+.flow-core em { justify-self: start; margin-bottom: 7px; border-radius: 99px; background: var(--paper); color: var(--ink); padding: 4px 10px; font-style: normal; font-size: 12.5px; font-weight: 700; line-height: 1.2; }
+.flow-core > b { font-size: 20px; }
+.flow-core > span, .flow-parts span { color: #cfcfc8; }
+.flow-parts { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
+.flow-core > * + .flow-parts { margin-top: 9px; }
+.flow-core > em + .flow-parts { margin-top: 0; }
+.flow-parts > div { display: grid; gap: 3px; align-content: start; border-radius: 10px; background: #3b3b38; padding: 10px 12px; }
+.flow-parts b { font-size: 14.5px; }
+/* steps: an arrow from each box to the next, and a wire from the row down to the core */
+.flow-steps { grid-auto-columns: auto; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr); gap: 26px; align-items: center; }
+.flow-steps .flow-box + .flow-box::before { content: ""; position: absolute; right: calc(100% + 5px); top: calc(50% - 6px); width: 16px; height: 12px; background: var(--ink); clip-path: polygon(0 41%, 60% 41%, 60% 0, 100% 50%, 60% 100%, 60% 59%, 0 59%); }
+@container (max-width: 460px) {
+  .flow { --wire: 18px; }
+  .flow-row { gap: 8px; }
+  .flow-box { padding: 11px 12px; }
+  .flow b { font-size: 15px; }
+  .flow span { font-size: 12.5px; }
+  .flow-core > b { font-size: 18px; }
+  .flow-parts { gap: 6px; }
+  .flow-parts > div { padding: 9px 9px; }
+  .flow-parts b { font-size: 13px; }
+  /* three across: titles only */
+  .many .flow-box { padding: 11px 6px; text-align: center; }
+  .many .flow-box b { font-size: 13px; }
+  .many .flow-box span { display: none; }
+  .flow-steps { grid-auto-flow: row; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px 26px; align-items: stretch; }
+  .flow-steps .flow-box:first-child { grid-column: 1 / -1; }
+  .flow-steps .flow-box:nth-child(2)::before { right: auto; left: calc(50% - 8px); top: -18px; rotate: 90deg; }
+}
+@container (max-width: 270px) { .flow-parts > div { padding: 8px 7px; } .flow-parts b { font-size: 12px; } }
+.project-meta { margin: 0 0 10px; font-size: 14px; font-weight: 600; color: var(--muted); }
+:is(.project, .visual-words) h3 { margin: 0 0 18px; font-size: clamp(34px, 3.6vw, 58px); }
+:is(.project, .visual-words) dl { margin: 0; display: grid; gap: 12px; }
+:is(.project, .visual-words) dt { font-size: 13px; font-weight: 700; color: var(--muted); }
+:is(.project, .visual-words) dd { margin: 2px 0 0; font-size: 16.5px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 18px 0 0; padding: 0; list-style: none; }
+.chips li { font-size: 13px; font-weight: 600; border-radius: 99px; background: #ebebe7; padding: 5px 11px; }
+.links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+.btn { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 18px; border-radius: 999px; border: 1.5px solid var(--ink); background: transparent; color: var(--ink); font: inherit; font-size: 15px; font-weight: 700; letter-spacing: -0.01em; text-decoration: none; cursor: pointer; transition: background-color 0.2s, color 0.2s, scale 0.15s; }
+@media (hover: hover) { .btn:hover { background: var(--ink); color: var(--paper); } }
+.btn.primary { background: var(--lime); }
+@media (hover: hover) { .btn.primary:hover { background: var(--ink); color: var(--lime); } }
+.btn.solid { background: var(--ink); color: var(--paper); }
+@media (hover: hover) { .btn.solid:hover { background: var(--paper); color: var(--ink); } }
+.btn svg { width: 16px; height: 16px; }
+
+/* Visuals (src/ui/visuals.tsx). First the film; the section's introduction and Video's own text are one
+   block beside it, level with its middle, like the text of a project. Then Images and 3D share a
+   row: subgrid keeps their frames equally tall and their titles level. */
+.visual-lead { display: grid; grid-template: 1fr auto auto 1fr / minmax(0, 1.12fr) minmax(0, 1fr); column-gap: clamp(24px, 4vw, 64px); padding-bottom: var(--space-row); }
+.visual-lead .frame { grid-area: 1 / 1 / span 4; }
+.visual-lead .statement { grid-area: 2 / 2; }
+.visual-lead .visual-words { grid-area: 3 / 2; margin-top: var(--space-title); }
+.visual-pair { display: grid; grid-template: auto auto / repeat(2, minmax(0, 1fr)); column-gap: clamp(24px, 4vw, 64px); padding-top: var(--space-row); border-top: 1.5px solid var(--ink); }
+.visual { display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: clamp(20px, 2vw, 28px); }
+.visual dd { max-width: 56ch; }
+
+/* Two pictures and a handle (src/ui/compare.tsx). --x is how much of the left one shows; each side,
+   tag included, is cut off at it. */
+.compare { --x: 50%; position: relative; aspect-ratio: 16 / 10; border-radius: 14px; overflow: hidden; background: var(--pill); box-shadow: 0 30px 60px -30px rgba(0,0,0,0.45); cursor: ew-resize; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.compare-side { position: absolute; inset: 0; }
+.compare-side.left { clip-path: inset(0 calc(100% - var(--x)) 0 0); }
+.compare-side.right { clip-path: inset(0 0 0 var(--x)); }
+.compare-side img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.compare-side span { position: absolute; top: 12px; border-radius: 99px; background: var(--ink); color: var(--paper); padding: 6px 11px; font-size: 13px; font-weight: 700; line-height: 1; }
+.compare-side.left span { left: 12px; }
+.compare-side.right span { right: 12px; color: var(--lime); }
+.compare-bar { position: absolute; inset-block: 0; left: var(--x); width: 2px; margin-left: -1px; background: var(--paper); box-shadow: 0 0 0 1.5px var(--ink); pointer-events: none; }
+/* the handle rides low, clear of the subject in the middle */
+.compare-bar svg { position: absolute; left: 50%; bottom: 14px; width: 44px; height: 44px; margin-left: -22px; padding: 10px; border-radius: 50%; background: var(--lime); color: var(--ink); box-shadow: 0 0 0 1.5px var(--ink); }
+.compare:has(input:focus-visible) { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+/* The editing desk (src/ui/video.tsx): the film on top, then a bar with the button and the time,
+   then two tracks (shots, titles) under a ruler. Everything on the tracks is placed in seconds:
+   --s its start, --d its length, --t the playhead, --len the whole film. */
+.cut { border-radius: 14px; overflow: hidden; background: var(--graphite); color: var(--paper); box-shadow: 0 30px 60px -30px rgba(0,0,0,0.45); }
+.cut-view { position: relative; aspect-ratio: 16 / 9; background: var(--ink); }
+.cut-view > * { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+.cut:not([data-started]) video, .cut[data-started] img { opacity: 0; } /* not hidden: the poster carries the film's description */
+.cut-bar { display: flex; align-items: center; gap: 12px; padding: 12px 16px 6px; font-size: 14px; font-weight: 600; }
+.cut-play { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--paper); color: var(--ink); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color 0.2s, scale 0.15s; }
+.cut-play:active { scale: 0.96; }
+@media (hover: hover) { .cut-play:hover { background: var(--lime); } }
+.cut-play:focus-visible, .cut-tracks:has(input:focus-visible) { outline: 3px solid var(--lime); outline-offset: 3px; }
+.cut-play svg { width: 19px; height: 19px; }
+.cut-clock { white-space: nowrap; font-variant-numeric: tabular-nums; color: #b9b9b2; }
+.cut-clock b { font-weight: 700; color: var(--paper); }
+.cut-hint { margin-left: auto; white-space: nowrap; font-size: 13px; color: #b9b9b2; }
+.cut-tracks { position: relative; display: grid; gap: 5px; margin: 0 16px 16px; border-radius: 6px; cursor: ew-resize; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.cut-ruler { position: relative; height: 20px; font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; color: #b9b9b2; }
+.cut-ruler::before { content: ""; position: absolute; inset: auto 0 0; height: 5px; background: repeating-linear-gradient(90deg, #6f6f69 0 1px, transparent 1px calc(100% / 18)); }
+.cut-ruler span { position: absolute; left: calc(var(--s) / var(--len) * 100%); }
+.cut-row { position: relative; margin: 0; padding: 0; list-style: none; }
+.cut-row li { position: absolute; inset-block: 0; left: calc(var(--s) / var(--len) * 100%); width: calc(var(--d) / var(--len) * 100% - 3px); overflow: hidden; }
+.cut-shots { height: 56px; }
+.cut-shots li { border-radius: 8px; background: var(--mist) repeat-x 0 0 / auto 100%; }
+.cut-shots span { position: absolute; left: 5px; top: 5px; border-radius: 99px; background: var(--ink); color: var(--paper); padding: 3px 7px; font-size: 11px; font-weight: 700; line-height: 1; }
+.cut-shots .made span { color: var(--lime); }
+.cut-titles { height: 26px; }
+.cut-titles li { border-radius: 6px; background: #3b3b38; padding: 0 8px; font-size: 12px; font-weight: 600; line-height: 26px; white-space: nowrap; text-overflow: ellipsis; }
+.cut-head { position: absolute; inset: 0; pointer-events: none; translate: calc(var(--t) / var(--len) * 100%) 0; }
+.cut-head::before { content: ""; position: absolute; left: -1px; top: 8px; bottom: 0; width: 2px; background: var(--paper); box-shadow: 0 0 0 1.5px var(--ink); }
+.cut-head::after { content: ""; position: absolute; left: -7px; top: 0; width: 14px; height: 17px; background: var(--paper); clip-path: polygon(0 0, 100% 0, 100% 58%, 50% 100%, 0 58%); }
+/* the slider is there for the keyboard and screen readers; a pointer drags the tracks themselves */
+:is(.cut-tracks, .compare) input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; }
+
+/* The story on the left; beside it the two facts and then the skills, a label and its chips per row,
+   so both columns end about level. */
+.about { display: grid; grid-template: "text side" auto "text skills" 1fr / minmax(0, 1.3fr) minmax(0, 1fr); gap: 30px clamp(28px, 5vw, 90px); align-items: start; }
+.about-text { grid-area: text; }
+.about-text p, .statement { margin: 0; font-size: clamp(22px, 2.3vw, 36px); line-height: 1.24; font-weight: 600; letter-spacing: -0.03em; }
+.about-text p { margin-bottom: 0.75em; isolation: isolate; }
+.about-text p:last-child { margin-bottom: 0; }
+/* behind the text, or it would paint over the tails of the letters on the line above */
+.about-text mark { position: relative; z-index: -1; color: inherit; background: var(--lime); border-radius: 0.22em; padding: 0.02em 0.16em; margin: 0 -0.04em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.about-side { grid-area: side; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.fact { border-radius: 26px; background: var(--mist); padding: 22px 24px; display: grid; gap: 4px; align-content: start; }
+.fact h3 { margin: 0 0 4px; font-size: 13px; font-weight: 700; color: #4b4b46; }
+.fact b { font-size: 22px; line-height: 1.2; letter-spacing: -0.02em; }
+.fact span { color: #45453f; font-variant-numeric: tabular-nums; }
+.skills { grid-area: skills; display: grid; gap: 18px; }
+.skills > div { display: grid; grid-template-columns: 118px minmax(0, 1fr); gap: 14px; }
+.skills h3 { margin: 5px 0 0; font-size: 15px; font-weight: 700; line-height: 1.25; }
+.skills .chips { margin: 0; }
+/* No room for labels beside chips. The story runs in two columns across the page, the facts sit side
+   by side under it, and the skills get a row of their own, three groups across. */
+@media (max-width: 1240px) {
+  .about { grid-template: "text" "side" "skills" / minmax(0, 1fr); }
+  .about-text { columns: 2; column-gap: clamp(28px, 5vw, 64px); }
+  .about-text p { break-inside: avoid; }
+  .skills { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px; }
+  .skills > div { grid-template-columns: minmax(0, 1fr); gap: 10px; align-content: start; }
+  .skills h3 { margin: 0; }
+}
+
+.roles { list-style: none; margin: 0; padding: 0; }
+.roles > li { display: grid; grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.2fr) minmax(0, 1.6fr); gap: 24px; padding: 26px 0; border-top: 1.5px solid var(--ink); }
+.roles > li:last-child { padding-bottom: 0; }
+.roles .when { font-weight: 700; font-size: 18px; }
+.roles h3 { margin: 0; font-size: clamp(22px, 2.2vw, 32px); font-weight: 700; letter-spacing: -0.04em; line-height: 1.05; }
+.roles .org { color: var(--muted); font-weight: 600; margin-top: 6px; }
+.roles p { margin: 0; font-size: 18px; font-weight: 600; line-height: 1.35; letter-spacing: -0.015em; }
+.roles ul { margin: 12px 0 0; padding: 0; list-style: none; display: grid; gap: 7px; }
+.roles ul li { display: block; position: relative; padding: 0 0 0 16px; border: 0; font-size: 16px; line-height: 1.45; color: #45453f; }
+.roles ul li::before { content: ""; position: absolute; left: 0; top: 0.6em; width: 6px; height: 6px; border-radius: 50%; background: var(--ink); }
+
+.contact { overflow: clip; }
+.contact-title { margin: 0; font-size: clamp(54px, 12.4vw, 214px); }
+.contact-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.cbox { border-radius: 24px; background: var(--mist); padding: 20px; display: grid; gap: 8px; align-content: start; min-height: 150px; }
+.cbox.lime { background: var(--lime); }
+.cbox h3 { margin: 0; font-size: 13px; font-weight: 700; color: #4b4b46; }
+.cbox .v { font-size: 19px; font-weight: 700; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.cbox .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: auto; }
+.cbox .btn { min-height: 40px; font-size: 14px; padding: 0 14px; }
+/* four across only while the email address fits on one line */
+@media (max-width: 1240px) { .contact-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+.footer { position: relative; z-index: 1; background: var(--graphite); color: var(--paper); }
+.footer-in { max-width: 1720px; margin: 0 auto; padding: 34px var(--gut); display: flex; flex-wrap: wrap; gap: 18px 36px; align-items: center; }
+.footer nav { display: flex; flex-wrap: wrap; gap: 0 18px; }
+.footer nav a { padding-block: 11px; text-decoration: none; font-weight: 600; font-size: 15px; }
+@media (hover: hover) { .footer nav a:hover { color: var(--lime); } }
+.footer small { margin-left: auto; font-size: 13px; color: #b9b9b2; }
+@media (max-width: 1240px) { .footer small { flex-basis: 100%; margin-left: 0; } } /* a line of its own, on the same edge as the rest */
+
+/* Things rise into place as they come up the screen. Tied to the scroll by the browser itself
+   (no script, runs on the compositor); browsers without view timelines just show the page.
+   An ancestor with overflow: hidden would capture the timeline, so use clip instead. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    @keyframes arrive { from { opacity: 0; transform: translateY(var(--from, 40px)); } }
+    .band-head, .project > *, .visual-lead > *, .visual > *, .about > *, .skills > *, .roles > li, .cbox {
+      animation: arrive linear both;
+      animation-timeline: view();
+      animation-range: entry 0px entry 180px;
+    }
+    :is(.project, .visual-lead, .visual) > .frame { --from: 72px; animation-range: entry 0px entry 260px; }
+    .cbox:nth-child(even), .skills > :nth-child(3n + 2) { animation-range: entry 24px entry 204px; }
+    .cbox:nth-child(n + 3), .skills > :nth-child(3n) { animation-range: entry 48px entry 228px; }
+  }
+}
+
+/* The section bar (src/ui/section-bar.tsx): slides in on scroll-up once the walkthrough is behind you. */
+.section-bar { position: fixed; z-index: 60; top: max(10px, env(safe-area-inset-top)); inset-inline: 0; width: fit-content; margin-inline: auto; display: flex; gap: 2px; padding: 5px; border-radius: 999px; background: var(--ink); color: var(--paper); box-shadow: 0 12px 28px -14px rgba(0,0,0,0.6); transform: translateY(-72px); visibility: hidden; transition: transform 0.3s var(--ease), visibility 0s linear 0.3s; }
+.section-bar[data-show] { transform: none; visibility: visible; transition: transform 0.45s var(--ease), visibility 0s; }
+.section-bar a { display: grid; place-items: center; height: 38px; padding: 0 15px; border-radius: 999px; font-size: 14.5px; font-weight: 600; letter-spacing: -0.01em; text-decoration: none; white-space: nowrap; transition: background-color 0.2s, color 0.2s; }
+@media (hover: hover) { .section-bar a:hover { background: #3b3b38; } }
+.section-bar a[aria-current] { background: var(--lime); color: var(--ink); }
+.section-bar a:focus-visible { outline-color: var(--lime); outline-offset: -3px; border-radius: 999px; }
+@media (max-width: 560px) {
+  .section-bar { width: calc(100vw - 16px); max-width: 420px; }
+  .section-bar a { flex: 1 1 auto; padding: 0 6px; font-size: clamp(12.5px, 3.55vw, 14.5px); }
+}
+
+/* Case studies (src/ui/case-study.tsx): over the page (.case) or on a page of their own, with the same
+   content (.case-in) in both */
+.case { position: fixed; inset: 0; z-index: 100; background: var(--paper); overflow-y: auto; overscroll-behavior: contain; animation: rise 0.4s var(--ease); }
+.case:focus { outline: none; }
+.case-in { max-width: 1180px; margin: 0 auto; padding: 0 var(--gut) clamp(40px, 6vw, 80px); }
+/* stays at the top, so the way back is always in reach */
+.case-top { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 0 calc(var(--gut) * -1) clamp(18px, 3vw, 40px); padding: clamp(12px, 1.6vw, 22px) var(--gut); background: var(--paper); }
+.case-end { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-top: clamp(36px, 5vw, 60px); padding-top: 20px; border-top: 1.5px solid var(--ink); }
+.case-in h1 { margin: 0 0 14px; font-size: clamp(48px, 9vw, 130px); }
+.case-in .lead { font-size: clamp(19px, 1.8vw, 25px); line-height: 1.4; max-width: 60ch; margin: 0 0 30px; font-weight: 500; }
+.case-in ul.did { margin: 0; padding: 0; list-style: none; display: grid; gap: 0; }
+.case-in ul.did li { padding: 14px 0; border-top: 1.5px solid #d9d9d4; font-size: 17px; display: grid; grid-template-columns: 28px 1fr; }
+.case-in ul.did li::before { content: ""; width: 10px; height: 10px; background: var(--lime); border: 1.5px solid var(--ink); border-radius: 50%; margin-top: 7px; }
+.case-in h2 { margin: clamp(32px, 4vw, 52px) 0 14px; font-size: clamp(21px, 2vw, 28px); font-weight: 700; line-height: 1.1; letter-spacing: -0.035em; }
+main:has(> .case-in) + .footer .footer-in { max-width: 1180px; } /* on a page of its own: the footer keeps its edges */
+
+@media (max-width: 900px) {
+  .project, .project.flip { grid-template-columns: minmax(0, 1fr); }
+  .about-text { columns: auto; }
+  .visual-lead { grid-template: none / minmax(0, 1fr); row-gap: clamp(20px, 3.4vw, 28px); }
+  .visual-lead > :is(.frame, .statement, .visual-words) { grid-area: auto; margin-top: 0; }
+  .project.flip .frame { order: 0; }
+  .skills { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .roles > li { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+}
+@media (max-width: 760px) {
+  .visual-pair { grid-template: none / minmax(0, 1fr); }
+  .visual { grid-row: auto; grid-template-rows: none; }
+  .visual + .visual { margin-top: var(--space-row); padding-top: var(--space-row); border-top: 1.5px solid var(--ink); }
+}
+@media (max-width: 560px) {
+  .skills, .contact-grid, .about-side { grid-template-columns: minmax(0, 1fr); }
+  .frame { border-radius: 22px; }
+  .compare { aspect-ratio: 4 / 3; }
+  .frame-inner.diagram { border-radius: 14px; }
+  .cut-bar { padding: 10px 10px 4px; }
+  .cut-tracks { margin: 0 10px 12px; }
+  .cut-shots { height: 46px; }
+  .cut-titles li { padding: 0 6px; font-size: 11px; }
+}
+@media (max-width: 350px) { .cut-hint { display: none; } }
