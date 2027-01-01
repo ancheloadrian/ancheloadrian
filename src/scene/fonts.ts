@@ -8,3 +8,9 @@ export function displayFont() {
   const v = getComputedStyle(document.documentElement).getPropertyValue("--font-host").trim();
   return v ? `${v}, "Arial Rounded MT Bold", system-ui, sans-serif` : plain;
 }
+
+/** The same for the keyboard page's rounded face (its keycaps), published on the page's root as --font-rounded. */
+export function roundedFont(root: Element) {
+  const v = getComputedStyle(root).getPropertyValue("--font-rounded").trim();
+  return `${v || '"M PLUS Rounded 1c"'}, "Arial Rounded MT Bold", system-ui, sans-serif`;
+}

@@ -17,7 +17,10 @@ are in `design/specs/08-accessibility.md`.
   return to the link that opened it.
 - **The 3D layer** is `aria-hidden` and lets every tap through. Nothing is only in 3D:
   the chapter copy describes each step, and the demo note explains the screen. Thock
-  cheering when tapped is a flourish; nothing depends on it.
+  cheering when tapped is a flourish; nothing depends on it. The page he falls to after five hits has an
+  ordinary link as well, right after the headline, which shows when the Tab key reaches it.
+- **The keyboard page** is the whole CV as text, with a game on top that nobody has to play: the row of keys at the
+  top opens every section. Details in `design/specs/08-accessibility.md`.
 - **Pictures** have a description in `content.ts` (`preview.alt`); a diagram's says
   what connects to what.
 - **Names** come from the visible words, with extra words for screen readers after them
@@ -32,8 +35,9 @@ are in `design/specs/08-accessibility.md`.
 - **Links that share their words** ("Read the case study") end with the project's name for screen
   readers.
 - **Reduced motion**: CSS transitions and animations off, smooth scroll off;
-  the 3D cross-fades instead of jumping and has no idle animation.
-- **No WebGL**: poster stills and the pinned HTML screen.
+  the 3D cross-fades instead of jumping and has no idle animation. Five hits change the page without a fall, and the
+  sections of the keyboard page open without the break.
+- **No WebGL**: poster stills and the pinned HTML screen; on the keyboard page a menu of the seven sections.
 - **Copy buttons** announce their result.
 
 ## Checklist for changes
@@ -46,7 +50,9 @@ are in `design/specs/08-accessibility.md`.
 - New 3D content: say it in text somewhere too.
 - Test with the keyboard and at 200% zoom.
 - Run axe or Lighthouse on the built site: 1.2.0 has no violations on the landing, in the
-  walkthrough, in About and in a case study, on phone and desktop sizes.
+  walkthrough, in About and in a case study, on phone and desktop sizes; 1.4.0 has none on the keyboard page either
+  (title, playing, controls, all seven sections, and without WebGL). Axe can't judge text that lies over the 3D:
+  those ratios were measured from the picture.
 
 ## Known gaps
 

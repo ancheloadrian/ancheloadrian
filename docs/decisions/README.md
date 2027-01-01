@@ -14,6 +14,7 @@ rewrite old ones, add a new one that supersedes them.
 | [0006](0006-demo-film.md) | A demo film with Thock in the Video section | Accepted 1.2.0, until there are real clips |
 | [0007](0007-visuals-section.md) | One Visuals section for video, images and 3D, shown with demos | Accepted 1.3.0, until there is real work |
 | [0008](0008-case-study-pages.md) | Case studies get pages of their own and still open over the page | Accepted 1.3.0 |
+| [0009](0009-keyboard-page.md) | The keyboard portfolio becomes a page here, and Thock falls to it | Accepted 1.4.0 |
 
 Shape: **Context** (what forced a choice) · **Decision** · **Consequences** (good
 and bad) · **Revisit if**.

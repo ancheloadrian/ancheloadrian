@@ -1,14 +1,17 @@
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { chapters, hero, images, navLinks, profile, threeD, video } from "../content";
+import type { WayDown } from "../keyboard/handover";
+import { KEYBOARD_PATH, page as keyboardPage } from "../keyboard/words";
 import { scrollToChapter, scrollToId } from "../timeline";
 import { ArrowDown, ArrowSide, ArrowUpRight, CvButton, Rings } from "./shared";
+import { hitPicture } from "./way-down";
 
 /* The landing screen, composed like the lomo reference: nav pills, a small
    three-line tagline, the giant two-line greeting with Thock standing on the
    second line, the black "Let's talk" blob beside him, two floating props
    (a cursor and a clapperboard), and a fan of cards with round arrows. */
 
-export function Hero() {
+export function Hero({ way }: { way: WayDown }) {
   return (
     <section className="hero" data-hero id="top">
       <div className="hero-comp">
@@ -45,7 +48,12 @@ export function Hero() {
           {hero.cta}
           <ArrowUpRight />
         </a>
-        <div className="slot slot-thock" data-slot="thock" aria-hidden="true">
+        {/* Five hits on Thock lead to the keyboard page. Nobody can hit him with a keyboard or a screen
+            reader, so they get a link, which shows only while it has the focus. */}
+        <a className="skip" href={KEYBOARD_PATH}>
+          {keyboardPage.link}
+        </a>
+        <div className="slot slot-thock" data-slot="thock" aria-hidden="true" onClick={(e) => hitPicture(e.currentTarget, way)}>
           <img className="poster" src="/posters/thock.webp" alt="" decoding="async" fetchPriority="high" />
         </div>
         <div className="slot slot-a" data-slot="float-a" aria-hidden="true">

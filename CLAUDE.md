@@ -3,7 +3,8 @@
 @AGENTS.md
 
 Adrian Anchelo's portfolio, for ancheloadrian.com: one static page, plus a page per case
-study (`/work/<slug>`, which also opens over the main page). A lomo-style landing where **Thock**
+study (`/work/<slug>`, which also opens over the main page) and the keyboard page (`/keyboard`, the CV as a
+small game, where Thock falls to when he is hit five times). A lomo-style landing where **Thock**
 (an ink-blue creature wearing an Esc keycap as a helmet) stands on
 "HI, I'M / ADRIAN!", jumps down to a 3D MacBook as you scroll, and keeps it
 company through a walkthrough of one real feature (the Royal Crown Bearings
@@ -37,16 +38,17 @@ npm run design:props     # (dev running) re-render design/3d/props-sheet.png
 | `src/app/` | layout (fonts, metadata), page, `work/` (the case studies' pages), `seo.ts`, robots, sitemap, `globals.css` (all styles), generated `tokens.css`, icons and share card, fonts, dev-only pages (`page.dev.tsx`) |
 | `src/ui/` | page components; `site.tsx` is the `"use client"` root |
 | `src/screens/` | the laptop's HTML screen (960 × 600) and its 16 states |
-| `src/scene/` | three.js: `stage.ts` (placement, jump, behaviour), `thock.ts`, `macbook.ts`, `props.ts`, `lighting.ts` |
+| `src/scene/` | three.js: `stage.ts` (placement, jump, behaviour, the fall), `thock.ts`, `macbook.ts`, `props.ts`, `lighting.ts` |
+| `src/keyboard/` | the keyboard page: `session.ts` (state), `cv.ts` and `words.ts` (its text), `ui/` (React), `world/` (its own three.js scene), `sound.ts`; route and styles in `src/app/keyboard/`, pictures in `public/keyboard/` |
 | `src/film.ts` | the demo film, drawn with the same Thock and props (dev-only; the page loads the MP4) |
 | `src/timeline.ts` | scroll → story values (`intro`, `hold`, `chapter`, `screenStep`) |
-| `src/content.ts` | every word and fact on the page |
+| `src/content.ts` | every word and fact on the main page (the keyboard page takes its facts from here too) |
 | `design/` | tokens (source of truth), specs, frames, Thock, 3D notes |
 | `docs/` | `VERSIONS.md` (version log), architecture, content rules, testing, decisions |
 | `scripts/` | tokens, posters, film, share card and icons, frames, model sheets, copy check, Claude Code hooks |
 
-Read `docs/architecture.md` before structural changes and
-`docs/scroll-and-3d.md` before touching the scroll story or 3D.
+Read `docs/architecture.md` before structural changes, `docs/scroll-and-3d.md` before touching the scroll
+story or 3D, and `docs/keyboard.md` before touching the keyboard page or the five hits.
 
 ## House rules
 
@@ -110,6 +112,7 @@ the laptop screens), update `design/` **in the same session**:
 | the 3D scene, laptop, props, light, landing or workspace poses | `design/3d/scene.md` + `npm run posters` (props: also `npm run design:props`) |
 | the landing's words, colours or a still on the share card | `npm run brand` |
 | the demo film's words, cuts or shots | `design/specs/04-sections.md` + `npm run film` |
+| the keyboard page, or what hits do to Thock | `design/specs/09-keyboard.md` (hits: `06-motion.md` too) + its frames, `npm run design:frames keyboard thock-falls` (dev running) |
 | anything visible | recapture the affected frames: `npm run design:frames <names>`, and look at them |
 | a new section or state | add it to `STATES` in `scripts/design-frames.mjs`, the frames table in `design/README.md` |
 
@@ -128,7 +131,8 @@ the CV: Royal Crown Bearings, his own project, and the visuals. He told us he ed
 generates video, generates, edits and enhances images and makes 3D models with AI, and builds
 3D websites (no tools, clients or finished work are named until he gives them). The laptop
 screens are labelled recreations with sample data, and the film and the pictures of Thock are
-labelled demos, never his client work. Rules: `docs/content.md`;
+labelled demos, never his client work. The keyboard page says what the CV says, in the CV's sentences
+(`src/keyboard/cv.ts`): when the CV changes, both places change. Rules: `docs/content.md`;
 checker: **`content-guardian`** subagent.
 
 **Punctuation, for every word on the site**: no colon, no em or en dash, no double hyphen.
@@ -148,7 +152,11 @@ remove them. With `npm run dev` running, the **next-devtools** MCP server
 ### 5. Keep the 3D, the fallbacks and the feel
 
 - 3D stays plain three.js in `src/scene/`, placed from DOM slots; positions are
-  pure functions of scroll so the story plays backwards.
+  pure functions of scroll so the story plays backwards (only Thock's fall runs on the clock).
+- The keyboard page looks like itself: no lime, paper or main page components there, and none of its colours or
+  typefaces here. All its styles are inside `.kb`. The five hits stay a secret: no words on the page about them.
+- Next.js keeps the page a visitor leaves in memory: every scene has its own canvas and is taken down in the
+  effects' cleanup, with everything it did to the document.
 - Keep working: no WebGL (poster stills), `prefers-reduced-motion` (cross-fade, no
   idle animation), phones (Thock never covers the laptop's display or text and
   never leaves the panel).

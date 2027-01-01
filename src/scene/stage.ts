@@ -1,9 +1,10 @@
 import * as THREE from "three";
-import { Thock, THOCK_H, THOCK_W } from "./thock";
+import { Thock, THOCK_H, THOCK_MID, THOCK_W } from "./thock";
 import { MacBook, softShadowTexture } from "./macbook";
 import { PROP_SPAN, makeClapper, makeCursor, poseClapper, poseCursor } from "./props";
 import { setupRenderer, addStudio } from "./lighting";
 import { quadMatrix } from "./projection";
+import { LAST_HIT, type WayDown } from "../keyboard/handover";
 import { TAKEOFF, getLayout, getTimeline, panelOnScreen, syncTimeline, type Box } from "../timeline";
 import { screenFocus } from "../screens/screen";
 import { SCREEN_H, SCREEN_W } from "../screens/tokens";
@@ -36,6 +37,12 @@ const HERO_Z = 1.2;
 export const PROP_Z = 0.6;
 /** The jump, as fractions of the landing screen scrolled away: take-off, touch-down, settled. */
 const P_TO = TAKEOFF, P_LAND = 0.72, P_END = 0.82;
+/** How far each hit rocks him (rad). The first two make him cheer instead while he stands still, and
+    the one after these (LAST_HIT) knocks him off. */
+const ROCKS = [0.14, 0.14, 0.24, 0.44];
+/** Knocked off: seconds of losing his balance and how far he has tipped over by then (rad); then gravity
+    (screens per second²), how fast he turns over (rad/s), and the edge of the boot he tips over (his units). */
+const TIP = 0.66, TIPPED = 1.05, GRAVITY = 3.6, TURN = 6.5, BOOT = 0.15;
 /** Drawing-buffer budget in device pixels (the canvas is a little taller than the screen). */
 const PIXEL_BUDGET = 5.0e6;
 /** Resolution steps for devices that can't hold the frame rate (see govern). */
@@ -163,6 +170,8 @@ export type StageOptions = {
   reduced: boolean;
   /** Aborting it takes the stage down, at whatever point it has reached. */
   signal: AbortSignal;
+  /** Hits on Thock are counted here, and the last one leads to the keyboard page. */
+  way: WayDown;
   /** The first frame is on screen. */
   onReady: () => void;
   /** No WebGL here, or the graphics context was lost: show the posters. */
@@ -184,7 +193,10 @@ export async function createStage(o: StageOptions): Promise<void> {
     o.onFail();
     return;
   }
-  o.signal.addEventListener("abort", () => renderer.dispose(), { once: true });
+  o.signal.addEventListener("abort", () => {
+    renderer.dispose();
+    renderer.forceContextLoss(); // what it holds on the graphics card, at once: the page may stay in memory
+  }, { once: true });
   setupRenderer(renderer);
   const scene = new THREE.Scene();
   const studio = addStudio(renderer, scene);
@@ -280,9 +292,9 @@ export async function createStage(o: StageOptions): Promise<void> {
     pointer.x = e.clientX; pointer.y = e.clientY; pointer.active = true;
   }, { passive: true, signal: o.signal });
 
-  /* Tap or click Thock and he cheers. The canvas lets every tap through to the page, so this
-     listens on the window: a press and release on him, without a scroll in between (a scroll
-     cancels the pointer) and not on a link or button that happens to be there. */
+  /* Hit Thock (a tap or a click) and he reacts: see ROCKS. The canvas lets every tap through to the
+     page, so this listens on the window: a press and release on him, without a scroll in between (a
+     scroll cancels the pointer) and not on a link or button that happens to be there. */
   const press = { x: 0, y: 0, at: -1 };
   let delight = 0; // seconds left of looking at whoever tapped
   window.addEventListener("pointerdown", (e) => {
@@ -290,19 +302,44 @@ export async function createStage(o: StageOptions): Promise<void> {
   }, { passive: true, signal: o.signal });
   window.addEventListener("pointerup", (e) => {
     if (press.at < 0 || e.timeStamp - press.at > 500 || Math.hypot(e.clientX - press.x, e.clientY - press.y) > 12) return;
-    if (o.reduced || !visible || (thock.flight > 0 && thock.flight < 1)) return;
+    if (!visible || fall >= 0) return;
     if (e.target instanceof Element && e.target.closest("a, button, [role=dialog]")) return;
-    if (!onThock(e.clientX, e.clientY)) return;
+    const on = onThock(e.clientX, e.clientY);
+    if (!on) return;
+    const n = o.way.hit();
+    over = on.at < 0 ? 1 : -1; // away from the finger
+    if (n >= LAST_HIT) {
+      if (o.reduced) { o.way.follow(); return; } // no fall: the page simply changes
+      const { panel } = getLayout(), beside = jumped >= 1 && panel; // he has landed by the laptop
+      const room = (side: number) => (side > 0 ? (beside ? beside.x + beside.w : vw) - on.x : on.x) / on.w; // in Thocks
+      if (beside) over = 1; // away from the laptop: its screen is HTML on top of this canvas, and would cut him
+      else if (room(over) < 1.25) over = -over;
+      give = clamp01((room(over) - 0.7) / 0.55);
+      hold = jumped > 0 && jumped < 1 ? 0 : TIP;
+      fall = 0;
+      thock.knock(-over * 0.3);
+      thock.kick(4);
+      return;
+    }
+    if (o.reduced) return;
     delight = 1.3;
-    thock.cheer();
-    thock.hop();
+    const busy = thock.flight > 0 && thock.flight < 1; // the scroll has his arms and legs: about to jump, or in it
+    if (n > 2 || busy) thock.knock(-over * ROCKS[n - 1]);
+    else { thock.cheer(); thock.hop(); }
   }, { passive: true, signal: o.signal });
+  let fall = -1; // seconds since he was knocked off; −1: he is on his feet
+  let over = 1; // the way he goes over: 1 to the right of the screen
+  let give = 1; // how far he may travel that way: with little room his boots slip out from under him instead
+  let hold = TIP; // how long he keeps his balance: not at all in the middle of the jump
+  let jumped = 0; // how far he is from the headline (0) to the laptop (1)
+  let gone = false; // out of the bottom of the screen
+  /** If a point of the screen is on him: where (−1 his left edge, 1 his right), his middle and his width in px. */
   function onThock(x: number, y: number) {
     const r = thock.root, unit = ppu(r.position.z);
     const feet = r.position.clone().project(camera);
     const fx = ((feet.x + 1) / 2) * vw, fy = ((1 - feet.y) / 2) * vh + canvasTop;
     const w = THOCK_W * r.scale.x * unit, h = THOCK_H * r.scale.y * unit;
-    return Math.abs(x - fx) < w * 0.5 && y < fy + h * 0.08 && y > fy - h * 1.05;
+    return Math.abs(x - fx) < w * 0.5 && y < fy + h * 0.08 && y > fy - h * 1.05 ? { at: (x - fx) / (w * 0.5), x: fx, w } : null;
   }
 
   /* ------------------------------------------------------------ state */
@@ -582,16 +619,39 @@ export async function createStage(o: StageOptions): Promise<void> {
     thock.root.quaternion.slerpQuaternions(heroQ, workQ, smooth(0, 0.92, u));
     thock.root.scale.setScalar(THREE.MathUtils.lerp(heroScale, workScale, o.reduced ? u : smooth(0, 1, u)));
     thock.flight = o.reduced ? 0 : e;
+    jumped = u;
     thock.fidgets = e <= 0 && !o.reduced;
     // cartwheel in the picture plane: the axis toward the camera, in his own space
     thock.spinAxis.copy(toCam).applyQuaternion(tmpQ.copy(thock.root.quaternion).invert());
-    footShadowMat.opacity = 0.3 * smooth(0.85, 1, u) * macIn;
+    footShadowMat.opacity = 0.3 * smooth(0.85, 1, u) * macIn * (1 - smooth(0.4 * TIP, TIP, fall));
     if (firstWave && clock > 0.9 && e <= 0) { firstWave = false; thock.wave(); }
+
+    /* --- knocked off: he tips over the edge of a boot, arms going round, and then there is nothing
+       under him any more --- */
+    if (fall >= 0) {
+      fall += dt;
+      const s = thock.root.scale.x, air = Math.max(0, fall - hold);
+      const tipped = hold && TIPPED * Math.pow(Math.min(1, fall / hold), 2.6);
+      const a = tipped + TURN * air; // how far over he is
+      thock.teeter = hold && smooth(0, 0.1, fall) * (1 - smooth(hold, hold + 0.1, fall));
+      thock.plunge = smooth(Math.max(0, hold - 0.08), hold + 0.1, fall);
+      thock.tumble = over * a;
+      // Thock turns about his middle. While a boot still holds, his middle swings over that boot.
+      const c = Math.cos(tipped), n = Math.sin(tipped), high = THOCK_MID * s, wide = BOOT * s;
+      thock.root.position.x += over * give * (wide * (1 - c) + high * n + 0.42 * air);
+      thock.root.position.y += wide * n - high * (1 - c) - 0.5 * GRAVITY * air * air * (viewH / ppu(thock.root.position.z));
+      const top = toWorld(0, viewH - canvasTop, thock.root.position.z, tmpV).y; // the bottom of the screen
+      if (!gone && thock.root.position.y + THOCK_H * s < top) { gone = true; o.way.follow(); }
+      thock.root.visible = !gone;
+      // closer to the camera and smaller by as much: the same picture, but in front of the laptop, not through it
+      thock.root.position.sub(camera.position).multiplyScalar(0.7).add(camera.position);
+      thock.root.scale.multiplyScalar(0.7);
+    }
 
     /* --- eyes --- */
     thock.root.updateMatrixWorld(true);
     if (e < 0.5) {
-      if (delight > 0) {
+      if (delight > 0 || fall >= 0) {
         thock.lookAtWorld(camera.position);
       } else if (pointer.active && !o.reduced) {
         toWorld(pointer.x, pointer.y - canvasTop, thock.root.position.z + 4, tmpV);
@@ -638,7 +698,9 @@ export async function createStage(o: StageOptions): Promise<void> {
     // once settled, the panel frames the scene
     let ck = "none";
     if (pr && settled) {
-      ck = `inset(${Math.round(pr.y)}px ${Math.round(vw - pr.x - pr.w)}px ${Math.round(vh - pr.y - pr.h)}px ${Math.round(pr.x)}px round ${L.panelRadius}px)`;
+      // when he falls off the desk, he falls out of the panel too
+      const under = fall > TIP ? 0 : Math.round(vh - pr.y - pr.h);
+      ck = `inset(${Math.round(pr.y)}px ${Math.round(vw - pr.x - pr.w)}px ${under}px ${Math.round(pr.x)}px round ${L.panelRadius}px)`;
     }
     if (ck !== dom.clip) {
       dom.clip = ck;

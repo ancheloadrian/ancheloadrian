@@ -3,8 +3,9 @@
 All copy and facts live in `src/content.ts`: `profile`, `contact`, `site`
 (title, description, address), `navLinks`, `hero`, `experience`, `education`, `skills`,
 `visuals`, `video`, `images`, `threeD`, `aboutParagraphs`, `workIntro`, `projects`, `projectLabels`, `caseStudies`,
-`feature`, `walkthrough`, `chapters`, `demoNote`. Components only lay them out. (The one
-exception is the share card's description, `src/app/opengraph-image.alt.txt`.)
+`feature`, `walkthrough`, `chapters`, `demoNote`. Components only lay them out. (The exceptions are the share
+card's description, `src/app/opengraph-image.alt.txt`, and the keyboard page, see
+[below](#the-keyboard-page).)
 
 ## Where facts come from
 
@@ -86,6 +87,22 @@ the client agrees to it being shown. Then:
    caption and `alt`.
 3. Take the pair it replaces out of `src/posters.ts`, or `npm run posters` will write it again.
 
+## The keyboard page
+
+`/keyboard` is the CV itself, so it says what the CV says, in the CV's own sentences. Only the punctuation is
+adapted to the rules below ("2023 to 2025", no colons), and "MS SQL Server" stays as it is printed.
+
+- `src/keyboard/cv.ts` holds the roles, the degree, the three projects with every line and keyword, and the
+  grouping of the keywords for Skills. Names, dates, contact details and keywords that the main page shows too
+  come from `content.ts`, so they can't differ.
+- `src/keyboard/words.ts` holds everything else: buttons, hints, controls, messages.
+- Nothing there goes beyond the CV. Royal Crown Bearings and the visuals, which are not on it, are not on this
+  page either.
+- Words in square brackets in `words.ts` are drawn as keys: "press [Space]".
+- The five hits are a secret. The main page doesn't mention them; only the link for the Tab key leads there.
+
+When the CV changes: `docs/keyboard.md`, Recipes.
+
 ## Lengths that keep the layout
 
 | Copy | Keep to | Why |
@@ -138,8 +155,8 @@ read, alt texts and labels included:
   sits in `<pre>` or `<code>`.
 - British spelling with -ize, as on the CV: catalogue, modelling, optimize.
 
-`npm run copy` (server running) reads the whole page, the case studies and the head, and lists
-anything that breaks these rules. The `copy-seo-editor` subagent fixes the text.
+`npm run copy` (server running) reads the whole page, the case studies, the keyboard page with its seven
+sections and the head, and lists anything that breaks these rules. The `copy-seo-editor` subagent fixes the text.
 
 ## When you change content
 

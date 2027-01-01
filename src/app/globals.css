@@ -50,6 +50,17 @@ html[data-scene="live"] .poster { opacity: 0; }
 .compact-only, .note-short { display: none; }
 @media (max-width: 1240px), (max-height: 520px) { .wide-only { display: none; } .compact-only { display: inline; } }
 
+/* ---------------------------------------------------------------- the way down */
+/* The keyboard page's blueprint, and the curtain in the same colours that comes up when Thock has been knocked
+   off (src/ui/way-down.tsx): one takes over from the other unseen. */
+.kb, .curtain { background: linear-gradient(rgba(160,190,255,0.14) 1px, transparent 1px) 0 0/48px 48px, linear-gradient(90deg, rgba(160,190,255,0.14) 1px, transparent 1px) 0 0/48px 48px, var(--kb-mat); }
+.curtain { position: fixed; inset: 0; z-index: 200; }
+/* Air rushing past, while there is nothing else to see. It only moves by transform, so it stays smooth while
+   the 3D is being built. Two copies of the picture, one above the other, so the loop doesn't show. */
+.rush { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.rush::before { content: ""; position: absolute; inset: 0 0 auto; height: 200%; background: linear-gradient(transparent 8%, rgba(255,255,255,0.5) 17%, transparent 21%) 11% 0/3px 50% repeat-y, linear-gradient(transparent 52%, rgba(255,255,255,0.38) 64%, transparent 69%) 23% 0/2px 50% repeat-y, linear-gradient(transparent 30%, rgba(255,255,255,0.55) 41%, transparent 46%) 38% 0/3px 50% repeat-y, linear-gradient(transparent 70%, rgba(255,255,255,0.4) 84%, transparent 89%) 54% 0/2px 50% repeat-y, linear-gradient(transparent 14%, rgba(255,255,255,0.45) 27%, transparent 32%) 67% 0/3px 50% repeat-y, linear-gradient(transparent 46%, rgba(255,255,255,0.5) 58%, transparent 62%) 81% 0/3px 50% repeat-y, linear-gradient(transparent 3%, rgba(255,255,255,0.35) 13%, transparent 18%) 92% 0/2px 50% repeat-y; animation: rush 0.62s linear infinite; }
+@keyframes rush { to { transform: translateY(-50%); } }
+
 /* ---------------------------------------------------------------- landing */
 /* --W (tokens.css) is the composition's width. On a screen taller than the composition (a tablet held
    upright) the landing ends where the composition does, instead of leaving a blank band. */

@@ -1,15 +1,16 @@
 # Scroll story and 3D: how to change them safely
 
 Design-side description: `design/specs/06-motion.md`, `design/3d/scene.md`,
-`design/characters/thock.md`. This doc is about the code.
+`design/characters/thock.md`. This doc is about the code of the main page's 3D; the keyboard page has a
+world of its own (`keyboard.md`).
 
 ## Pieces
 
 | File | Role |
 | --- | --- |
 | `src/timeline.ts` | `measure()` reads slots, segments and the panel; `compute()` turns `scrollY` into story values each frame; `syncTimeline()`, `subscribe()`, `getTimeline()`, `getLayout()`, `panelOnScreen()`, `scrollToChapter()`, `scrollToId()`; `TAKEOFF`, `STACKED_QUERY`. |
-| `src/scene/stage.ts` | `createStage()`: renderer, camera, studio, Thock, MacBook, props; the frame loop; `WORK` and `COMPACT` (workspace arrangement, wide and stacked), `HERO_LOOK`, `P_TO / P_LAND / P_END` (jump schedule), `thockSpot()` + `fitSpot()` and `compactSpot()` + `maxSpotX()` (keep him in the panel), `workspaceExtent()`, `closeExtent()`, `fitCanvas()`, `govern()`. |
-| `src/scene/thock.ts` | `Thock` class: model, materials, `flight` (scroll-driven jump pose), `wave()`, `cheer()`, `hop()`, `point()`, `lookAtWorld()`, `lookAt2D()`, `crown()`, `fadeLegends()`, `update()`; `puzzled`. |
+| `src/scene/stage.ts` | `createStage()`: renderer, camera, studio, Thock, MacBook, props; the frame loop; `WORK` and `COMPACT` (workspace arrangement, wide and stacked), `HERO_LOOK`, `P_TO / P_LAND / P_END` (jump schedule), `thockSpot()` + `fitSpot()` and `compactSpot()` + `maxSpotX()` (keep him in the panel), `workspaceExtent()`, `closeExtent()`, `fitCanvas()`, `govern()`; hits on Thock (`onThock()`, `ROCKS`) and his fall (`TIP`, `TIPPED`, `GRAVITY`, `TURN`). |
+| `src/scene/thock.ts` | `Thock` class: model, materials, `flight` (scroll-driven jump pose), `wave()`, `cheer()`, `hop()`, `point()`, `knock()`, `squeeze()`, `lookAtWorld()`, `lookAt2D()`, `crown()`, `fadeLegends()`; `puzzled`, `teeter`, `plunge`, `tumble`. `update()` works out the main page's pose and applies it; the game writes its own with `rest()` and `apply()`. |
 | `src/scene/macbook.ts` | `MacBook`: model, `setLid()`, `screenQuad()` (display corners for the HTML screen), `softShadowTexture()`. |
 | `src/scene/props.ts` | the clapperboard and the cursor with their idle motion (`poseClapper()`, `poseCursor()`), and the objects on the landing's cards (`FAN_OBJECTS`). |
 | `src/scene/lighting.ts` | renderer settings and the studio (room environment + 3 lights). |
@@ -65,6 +66,9 @@ So:
 6. Eyes: pointer (landing), camera (waving, tapped), screen focus (working).
 7. Props, laptop lid, HTML screen transform, panel clip, reduced-motion fades, render.
 
+Between 5 and 6 comes his fall, if he has been hit five times. It is the one thing in the stage that runs on the
+clock: it takes the pose the scroll has given him and adds to it, so it starts from wherever he is.
+
 DOM writes go through the `dom` cache, so a still scene writes nothing. The layer
 hides itself while the story is off-screen (rendering pauses then) and comes back
 with the first fresh frame; keep that if you restructure the loop.
@@ -87,6 +91,10 @@ windows inside `Thock.update()` (crouch, up, tuck, fall, land as functions of
 **Add a behaviour**: add a method on `Thock` that sets a timed state, read it in
 `update()`, trigger it from the stage on a timeline event; skip it when
 `reduced` is true.
+
+**Change what hits do**: `LAST_HIT` in `src/keyboard/handover.ts`, `ROCKS` and the fall's constants in `stage.ts`. Try
+it on the headline, in the middle of the jump and beside the laptop, on a phone too: he has to go over to a side
+with room, and never under the laptop's display, which is HTML on top of the canvas.
 
 **Change his look**: model and materials in `thock.ts`, colours in
 `design/tokens.json` (`color.thock`) → `npm run tokens`. Compare against
@@ -111,3 +119,5 @@ return its corners (the HTML screen and the no-WebGL poster depend on it). Re-ru
 - Build geometry once; per-frame work is transforms and a few uniforms.
 - Don't allocate in the frame loop (reuse vectors and quaternions).
 - Check: the landing stays smooth while scrolling on a mid-range phone.
+- The main page stays in memory while the visitor is on the keyboard page. The stage is taken down with its canvas
+  then, and `timeline.ts` stops its loop when nobody listens: keep it that way.

@@ -2,13 +2,14 @@ import * as THREE from "three";
 import { displayFont } from "./fonts";
 import { tokens } from "../generated/tokens";
 
-/* Thock: the little ink-blue creature from the keyboard portfolio, wearing the
-   keyboard's missing Esc keycap as a helmet. Same parts, proportions and
-   colours as there (his own units: soles at 0, helmet top at about 0.53),
-   with smoother geometry and toy-like finishes for the larger size here.
-   Nothing is keyframed: each frame the pose is computed from what the stage
-   asks for (stand, jump, hop, wave, point, look), with squash and stretch on a
-   spring so landings overshoot and settle. */
+/* Thock: the little ink-blue creature who wears the keyboard's missing Esc keycap as a
+   helmet (his own units: soles at 0, helmet top at about 0.53). The same Thock stands on the
+   headline, jumps to the laptop and walks the keyboard at /keyboard (src/keyboard/world).
+   Nothing is keyframed: each frame something writes a `pose`, and `apply` moves his parts
+   there, with squash and stretch on a spring so landings overshoot and settle. On the main
+   page `update` writes it, from what the stage asks for (stand, jump, hop, wave, point, look,
+   lose his balance, fall); on the keyboard the walking, jumping and slamming do
+   (src/keyboard/world/anim.ts). */
 
 /** Soles to the top of the helmet, standing still. */
 export const THOCK_H = 0.535;
@@ -31,8 +32,8 @@ const rand = (a: number, b: number) => a + Math.random() * (b - a);
 
 /* ------------------------------------------------------------------ helmet */
 
-/** Points around a rounded rectangle at height y (as the keyboard builds its keycaps). */
-function ringPts(hx: number, hz: number, r: number, y: number, seg: number, out: number[]) {
+/** Points around a rounded rectangle at height y. The keyboard's own keycaps are built from it too. */
+export function ringPts(hx: number, hz: number, r: number, y: number, seg: number, out: number[]) {
   const cs = [[1, 1], [-1, 1], [-1, -1], [1, -1]];
   for (let c = 0; c < 4; c++) {
     const cx = cs[c][0] * (hx - r), cz = cs[c][1] * (hz - r);
@@ -117,7 +118,7 @@ function legendTexture(text: string, w: number, h: number, wide: number, weight 
 }
 
 /** His open smile from the portrait stills: a pink D with a darker rim, drawn once. */
-function smileTexture() {
+export function smileTexture() {
   const w = 512, h = 256;
   const c = document.createElement("canvas");
   c.width = w; c.height = h;
@@ -146,14 +147,15 @@ function smileTexture() {
 
 /* ------------------------------------------------------------------ materials */
 
+/** Any standard material will do: the keyboard gives him plainer ones, which cost a phone less. */
 export type ThockMaterials = {
-  body: THREE.MeshPhysicalMaterial;
-  red: THREE.MeshPhysicalMaterial;
-  eye: THREE.MeshPhysicalMaterial;
-  pupil: THREE.MeshPhysicalMaterial;
+  body: THREE.MeshStandardMaterial;
+  red: THREE.MeshStandardMaterial;
+  eye: THREE.MeshStandardMaterial;
+  pupil: THREE.MeshStandardMaterial;
   glint: THREE.MeshBasicMaterial;
-  mouth: THREE.MeshPhysicalMaterial;
-  smile: THREE.MeshPhysicalMaterial;
+  mouth: THREE.MeshStandardMaterial;
+  smile: THREE.MeshStandardMaterial;
 };
 
 /** His finishes. Pass the scene's environment so his own (lower) reflection levels apply:
@@ -189,7 +191,7 @@ export function thockMaterials(env: THREE.Texture | null = null): ThockMaterials
     })(),
   };
   if (env) {
-    const levels: Array<[THREE.MeshPhysicalMaterial, number]> = [
+    const levels: Array<[THREE.MeshStandardMaterial, number]> = [
       [m.body, 0.3], [m.red, 0.36], [m.eye, 0.55], [m.pupil, 0.6], [m.mouth, 0.4], [m.smile, 0.4],
     ];
     for (const [mat, k] of levels) { mat.envMap = env; mat.envMapIntensity = k; }
@@ -202,6 +204,20 @@ export function thockMaterials(env: THREE.Texture | null = null): ThockMaterials
 type Eye = { g: THREE.Group; w: THREE.Mesh; p: THREE.Group };
 type Fidget = "wave" | "peek" | "cheer" | null;
 
+/** Standing still: every pose starts from here. */
+const REST = {
+  // the body without the boots: squashed (−) or stretched (+), leaning forward, rolling sideways, flipped about `spinAxis` (rad)
+  squash: 0, lean: 0, roll: 0, flip: 0,
+  /** All of him off the ground, and the body alone (the bounce in a step). */
+  lift: 0, bob: 0,
+  // the mitts, and how far each boot is forward and up
+  hlx: -0.26, hly: 0.2, hlz: 0.02, hrx: 0.26, hry: 0.2, hrz: 0.02,
+  footL: 0, footR: 0, footLY: 0, footRY: 0,
+  // the face: eyes open, slanted (a determined look) and where they look; pupils; the round "o"; the smile
+  open: 1, slant: 0, pupil: 1, lookX: 0, lookY: 0, mouth: 0, smile: 1,
+};
+export type Pose = typeof REST;
+
 const EYE_R = 0.063;          // the white
 const EYE_DEPTH = 0.5;        // how flat the white is
 const PUPIL_R = 0.031;
@@ -209,6 +225,8 @@ const LOOK = 0.024;           // how far a pupil travels from the middle
 /** The top legend takes over from the front print while the helmet's top comes into view, by how
     much it faces the camera (0 edge on, 1 face on): under 0.07 on the headline, 0.23 at the laptop. */
 const LEGEND_SWAP = [0.1, 0.18] as const;
+/** How fast he rocks after a knock (rad/s: about one and a half times a second). */
+const ROCK = 9.5;
 
 export class Thock {
   /** Place, turn and scale this. Origin: between the soles; he faces +Z. */
@@ -225,7 +243,16 @@ export class Thock {
   fidgets = false;
   /** 0…1: he doesn't get it. The smile goes and his mouth makes a small "o" (the demo film). */
   puzzled = 0;
+  /** 0…1: losing his balance. His arms go round and his eyes widen. */
+  teeter = 0;
+  /** 0…1: falling, with nothing to hold on to. Arms and boots flail, his mouth is wide open. */
+  plunge = 0;
+  /** How far he has turned over in a fall, boots and all (rad, about `spinAxis`, round his middle). */
+  tumble = 0;
+  /** What `apply` moves him to. Write to it after `rest()`. */
+  readonly pose: Pose = { ...REST };
 
+  private turn = new THREE.Group();   // turning over, about the middle
   private lift = new THREE.Group();   // hops
   private pivot = new THREE.Group();  // squash and lean, from the feet
   private spin = new THREE.Group();   // flips, about the middle
@@ -257,14 +284,18 @@ export class Thock {
   private hl = new THREE.Vector3(-0.26, 0.2, 0.02);
   private hr = new THREE.Vector3(0.26, 0.2, 0.02);
   private look = new THREE.Vector2();   // wanted pupil offset, −1…1
-  private expr = { open: 1, pupil: 1, mouth: 0, smile: 1, lookX: 0, lookY: 0 };
+  private expr = { open: 1, slant: 0, pupil: 1, mouth: 0, smile: 1, lookX: 0, lookY: 0 };
+  private rock = 0;                   // rocking on his feet after a knock (rad)
+  private rockV = 0;
   private tmp = new THREE.Vector3();
-  private tmpQ = new THREE.Quaternion();
 
   constructor(env: THREE.Texture | null = null, materials = thockMaterials(env)) {
     this.materials = materials;
     const m = materials;
-    this.root.add(this.lift);
+    this.turn.position.y = THOCK_MID;
+    this.root.add(this.turn);
+    this.turn.add(this.lift);
+    this.lift.position.y = -THOCK_MID;
     this.lift.add(this.pivot);
     this.spin.position.y = THOCK_MID;
     this.pivot.add(this.spin);
@@ -428,19 +459,33 @@ export class Thock {
     this.squashV += v;
   }
 
+  /** Squashed (−) or stretched (+) this much right now; the spring takes it from there. */
+  squeeze(s: number) {
+    this.squash = s; this.squashV = 0;
+  }
+
+  /** Someone pokes him from the side: he rocks that far on his feet (rad; + is to the left of the
+      screen when he faces it) and back, like a toy that won't fall over, until it dies away. */
+  knock(by: number) {
+    this.rockV += by * ROCK;
+    this.fidget = null;
+  }
+
   get waving() {
     return this.fidget === "wave";
   }
 
   /* ---------------------------------------------------------------- pose */
 
+  /** Back to standing still, ready for a new pose. */
+  rest(): Pose {
+    return Object.assign(this.pose, REST);
+  }
+
+  /** The main page's Thock: writes the pose for what the stage asks of him, then takes it up. */
   update(dt: number, t: number, reduced = false) {
-    const E = this.expr;
-    let open = 1, mouth = 0, smile = 1, lookX = this.look.x, lookY = this.look.y;
-    const pupil = 1, roll = 0;
-    let squashT = 0, lean = 0, flip = 0, lift = 0;
-    let fl = 0, fr = 0, flY = 0, frY = 0;
-    let hlx = -0.26, hly = 0.2, hlz = 0.02, hrx = 0.26, hry = 0.2, hrz = 0.02;
+    const p = this.rest();
+    p.lookX = this.look.x; p.lookY = this.look.y;
     const e = this.flight;
 
     if (e > 0.0005 && e < 0.9995) {
@@ -451,43 +496,43 @@ export class Thock {
       const tuck = smooth(0.24, 0.34, e) * (1 - smooth(0.64, 0.74, e));
       const fall = smooth(0.66, 0.76, e) * (1 - smooth(0.93, 0.985, e));
       const land = smooth(0.92, 0.975, e) * (1 - smooth(0.975, 1, e));
-      squashT = -0.32 * crouch + 0.22 * up - 0.12 * tuck + 0.1 * fall - 0.4 * land;
-      open = 1 - 0.25 * crouch + 0.2 * up + 0.22 * fall - 0.3 * land;
-      mouth = 0.3 * up + 0.45 * fall + 0.25 * tuck;
-      smile = 1 - 0.35 * crouch - Math.min(1, (up + tuck + fall) * 1.6) * (1 - land) + 0.1 * land;
-      lookY = lookY * (1 - fall) - 0.75 * fall;
-      lookX = lookX * (1 - Math.max(up, tuck, fall));
-      hly = hry = 0.2 - 0.08 * crouch + 0.22 * up + 0.04 * tuck + 0.16 * fall - 0.1 * land;
-      hlx = -0.26 + 0.06 * up + 0.08 * tuck - 0.07 * land;
-      hrx = -hlx;
-      hlz = hrz = 0.02 + 0.1 * tuck;
+      p.squash = -0.32 * crouch + 0.22 * up - 0.12 * tuck + 0.1 * fall - 0.4 * land;
+      p.open = 1 - 0.25 * crouch + 0.2 * up + 0.22 * fall - 0.3 * land;
+      p.mouth = 0.3 * up + 0.45 * fall + 0.25 * tuck;
+      p.smile = 1 - 0.35 * crouch - Math.min(1, (up + tuck + fall) * 1.6) * (1 - land) + 0.1 * land;
+      p.lookY = p.lookY * (1 - fall) - 0.75 * fall;
+      p.lookX = p.lookX * (1 - Math.max(up, tuck, fall));
+      p.hly = p.hry = 0.2 - 0.08 * crouch + 0.22 * up + 0.04 * tuck + 0.16 * fall - 0.1 * land;
+      p.hlx = -0.26 + 0.06 * up + 0.08 * tuck - 0.07 * land;
+      p.hrx = -p.hlx;
+      p.hlz = p.hrz = 0.02 + 0.1 * tuck;
       const f = Math.sin(t * 22) * 0.04 * fall;
-      hly += f; hry -= f;
-      flY = frY = 0.03 * (up + fall) + 0.05 * tuck;
-      fl = fr = -0.02 * tuck;
-      flip = this.spinDir * TAU * smooth(0.24, 0.72, e);
+      p.hly += f; p.hry -= f;
+      p.footLY = p.footRY = 0.03 * (up + fall) + 0.05 * tuck;
+      p.footL = p.footR = -0.02 * tuck;
+      p.flip = this.spinDir * TAU * smooth(0.24, 0.72, e);
     } else {
       // standing about: breathe, blink, and now and then wave or glance up
-      if (!reduced) squashT = Math.sin(t * 2.6) * 0.022;
-      smile = 1 - this.puzzled;
-      mouth = 0.16 * this.puzzled;
+      if (!reduced) p.squash = Math.sin(t * 2.6) * 0.022;
+      p.smile = 1 - this.puzzled;
+      p.mouth = 0.16 * this.puzzled;
       if (this.fidget) {
         this.fidgetAge += dt;
         if (this.fidget === "wave") {
           const a = smooth(0, 0.18, this.fidgetAge) * (1 - smooth(1.45, 1.7, this.fidgetAge));
-          hrx = 0.26 + 0.05 * a;
-          hry = 0.2 + a * (0.23 + Math.sin(this.fidgetAge * 15) * 0.035);
-          hrz = 0.02 + 0.03 * a;
-          smile = 1 + 0.38 * a; open = 1 - 0.12 * a;
+          p.hrx = 0.26 + 0.05 * a;
+          p.hry = 0.2 + a * (0.23 + Math.sin(this.fidgetAge * 15) * 0.035);
+          p.hrz = 0.02 + 0.03 * a;
+          p.smile = 1 + 0.38 * a; p.open = 1 - 0.12 * a;
           if (this.fidgetAge > 1.7) this.fidget = null;
         } else if (this.fidget === "cheer") {
           const a = smooth(0, 0.12, this.fidgetAge) * (1 - smooth(0.8, 1, this.fidgetAge));
-          hly = hry = 0.2 + a * (0.24 + Math.sin(t * 18) * 0.03);
-          open = 1 - 0.6 * a; smile = 1 + 0.55 * a; squashT += Math.sin(t * 18) * 0.06 * a;
+          p.hly = p.hry = 0.2 + a * (0.24 + Math.sin(t * 18) * 0.03);
+          p.open = 1 - 0.6 * a; p.smile = 1 + 0.55 * a; p.squash += Math.sin(t * 18) * 0.06 * a;
           if (this.fidgetAge > 1) this.fidget = null;
         } else {
           const a = smooth(0, 0.2, this.fidgetAge) * (1 - smooth(0.9, 1.15, this.fidgetAge));
-          lookY = lookY * (1 - a) + 0.75 * a; lookX *= 1 - a;
+          p.lookY = p.lookY * (1 - a) + 0.75 * a; p.lookX *= 1 - a;
           if (this.fidgetAge > 1.15) this.fidget = null;
         }
       } else if (this.fidgets && !reduced) {
@@ -505,9 +550,9 @@ export class Thock {
         const h = this.hopT;
         const air = clamp((h - 0.09) / 0.32, 0, 1);
         const crouch = h < 0.09 ? smooth(0, 0.07, h) : 0;
-        squashT += -0.22 * crouch + (air > 0 && air < 1 ? 0.12 : 0);
-        lift = Math.sin(Math.PI * air) * 0.07;
-        if (air > 0 && air < 1) { hly += 0.07; hry += 0.07; open = 1.1; }
+        p.squash += -0.22 * crouch + (air > 0 && air < 1 ? 0.12 : 0);
+        p.lift = Math.sin(Math.PI * air) * 0.07;
+        if (air > 0 && air < 1) { p.hly += 0.07; p.hry += 0.07; p.open = 1.1; }
         if (h > 0.41 && h - dt <= 0.41) this.kick(-5);
         if (h > 0.7) this.hopT = -1;
       }
@@ -521,42 +566,73 @@ export class Thock {
         const dir = this.pointTarget.clone().sub(sh).normalize();
         const reach = 0.16;
         const px = sh.x + dir.x * reach, py = sh.y + dir.y * reach + 0.02, pz = sh.z + dir.z * reach;
-        if (side < 0) { hlx += (px - hlx) * a; hly += (py - hly) * a; hlz += (pz - hlz) * a; }
-        else { hrx += (px - hrx) * a; hry += (py - hry) * a; hrz += (pz - hrz) * a; }
-        lean += 0.06 * a;
+        if (side < 0) { p.hlx += (px - p.hlx) * a; p.hly += (py - p.hly) * a; p.hlz += (pz - p.hlz) * a; }
+        else { p.hrx += (px - p.hrx) * a; p.hry += (py - p.hry) * a; p.hrz += (pz - p.hrz) * a; }
+        p.lean += 0.06 * a;
         if (this.pointT <= 0) this.pointTarget = null;
       }
     }
+    if (!reduced) this.unsteady(dt, t, p);
+    this.apply(dt, reduced);
+  }
 
+  /** Rocking after a knock, losing his balance, falling: the more of it, the less of everything else. */
+  private unsteady(dt: number, t: number, p: Pose) {
+    this.rockV += (-this.rock * ROCK * ROCK - this.rockV * 2.4) * dt;
+    this.rock += this.rockV * dt;
+    p.roll += this.rock;
+    const sway = smooth(0.06, 0.3, Math.hypot(this.rock, this.rockV / ROCK));
+    const off = Math.max(this.teeter, sway) * (1 - this.plunge), down = this.plunge;
+    if (off < 0.005 && down < 0.005) return;
+    const mix = (key: keyof Pose, to: number, a: number) => { p[key] += (to - p[key]) * a; };
+    // arms go round like a windmill
+    const w = t * 17, y = Math.sin(w) * 0.13, z = Math.cos(w) * 0.14;
+    mix("hlx", -0.3, off); mix("hly", 0.31 + y, off); mix("hlz", 0.02 + z, off);
+    mix("hrx", 0.3, off); mix("hry", 0.31 - y, off); mix("hrz", 0.02 - z, off);
+    mix("open", 1.3, off); mix("pupil", 0.8, off); mix("mouth", 0.55, off); mix("smile", 0, off);
+    // nothing under his feet any more
+    const f = Math.sin(t * 30) * 0.09, kick = Math.sin(t * 26) * 0.07;
+    mix("hlx", -0.27, down); mix("hly", 0.37 + f, down); mix("hlz", 0.03, down);
+    mix("hrx", 0.27, down); mix("hry", 0.37 - f, down); mix("hrz", 0.03, down);
+    mix("footL", kick, down); mix("footR", -kick, down); mix("footLY", 0.03, down); mix("footRY", 0.03, down);
+    mix("open", 1.42, down); mix("pupil", 0.6, down); mix("mouth", 1, down); mix("smile", 0, down);
+    mix("squash", 0.1, down);
+  }
+
+  /** Moves every part toward `pose`: the body on a spring, the mitts and the face eased. */
+  apply(dt: number, reduced = false) {
+    const p = this.pose, E = this.expr;
     // squash and stretch on a spring
-    this.squashV += ((squashT - this.squash) * 240 - this.squashV * 16) * dt;
+    this.squashV += ((p.squash - this.squash) * 240 - this.squashV * 16) * dt;
     this.squash = clamp(this.squash + this.squashV * dt, -0.72, 0.55);
-    if (reduced) { this.squash = squashT; this.squashV = 0; }
+    if (reduced) { this.squash = p.squash; this.squashV = 0; }
     const s = this.squash;
     this.pivot.scale.set(1 - s * 0.45, 1 + s, 1 - s * 0.45);
-    this.lean = reduced ? lean : damp(this.lean, lean, 12, dt);
-    this.pivot.rotation.set(this.lean, 0, roll);
-    this.lift.position.y = lift;
-    this.tmpQ.setFromAxisAngle(this.spinAxis, -flip);
-    this.spin.quaternion.copy(this.tmpQ);
+    this.lean = reduced ? p.lean : damp(this.lean, p.lean, 12, dt);
+    this.pivot.rotation.set(this.lean, 0, p.roll);
+    this.pivot.position.y = p.bob;
+    this.lift.position.y = p.lift - THOCK_MID;
+    this.spin.quaternion.setFromAxisAngle(this.spinAxis, -p.flip);
+    this.turn.quaternion.setFromAxisAngle(this.spinAxis, -this.tumble);
 
-    this.footL.position.set(-0.095, 0.043 + flY, 0.03 + fl);
-    this.footR.position.set(0.095, 0.043 + frY, 0.03 + fr);
+    this.footL.position.set(-0.095, 0.043 + p.footLY, 0.03 + p.footL);
+    this.footR.position.set(0.095, 0.043 + p.footRY, 0.03 + p.footR);
     const hk = reduced ? 1 : 1 - Math.exp(-18 * dt);
     const hl = this.hl, hr = this.hr;
-    hl.x += (hlx - hl.x) * hk; hl.y += (hly - hl.y) * hk; hl.z += (hlz - hl.z) * hk;
-    hr.x += (hrx - hr.x) * hk; hr.y += (hry - hr.y) * hk; hr.z += (hrz - hr.z) * hk;
+    hl.x += (p.hlx - hl.x) * hk; hl.y += (p.hly - hl.y) * hk; hl.z += (p.hlz - hl.z) * hk;
+    hr.x += (p.hrx - hr.x) * hk; hr.y += (p.hry - hr.y) * hk; hr.z += (p.hrz - hr.z) * hk;
     this.handL.position.copy(hl);
     this.handR.position.copy(hr);
 
-    // face: eyes widen and narrow, pupils slide, the mouth opens for surprise and joy
+    // face: eyes widen, narrow and slant, pupils slide, the mouth opens for surprise and joy
     const ek = reduced ? 1 : 1 - Math.exp(-16 * dt);
-    E.open += (open - E.open) * ek;
-    E.pupil += (pupil - E.pupil) * ek;
-    E.mouth += (mouth - E.mouth) * ek;
-    E.smile += (smile - E.smile) * ek;
-    E.lookX += (lookX - E.lookX) * ek;
-    E.lookY += (lookY - E.lookY) * ek;
+    E.open += (p.open - E.open) * ek;
+    E.slant += (p.slant - E.slant) * ek;
+    E.pupil += (p.pupil - E.pupil) * ek;
+    E.mouth += (p.mouth - E.mouth) * ek;
+    E.smile += (p.smile - E.smile) * ek;
+    E.lookX += (p.lookX - E.lookX) * ek;
+    E.lookY += (p.lookY - E.lookY) * ek;
     let lid = 1;
     if (!reduced) {
       this.blinkT -= dt;
@@ -567,15 +643,16 @@ export class Thock {
       }
     }
     const o = Math.max(0.07, E.open * lid);
-    for (const eye of this.eyes) {
+    this.eyes.forEach((eye, i) => {
       eye.g.scale.set(1, o, 1);
+      eye.g.rotation.z = i ? E.slant : -E.slant;
       const px = E.lookX * LOOK, py = E.lookY * LOOK;
       // the pupil rides on the front of the white
       const rx = px / EYE_R, ry = py / (EYE_R * 1.14);
       const zs = EYE_R * EYE_DEPTH * Math.sqrt(Math.max(0, 1 - rx * rx - ry * ry));
       eye.p.position.set(px, py, zs - 0.004);
       eye.p.scale.setScalar(E.pupil);
-    }
+    });
     this.mouth.visible = E.mouth > 0.06;
     this.mouth.scale.set(1.15 + E.mouth * 0.3, 0.3 + E.mouth * 1.25, 0.5);
     const sm = Math.max(0, E.smile);

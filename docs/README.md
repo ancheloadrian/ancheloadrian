@@ -7,6 +7,7 @@
 | [development.md](development.md) | Setting up, running, the scripts, the dev-only pages, troubleshooting. |
 | [content.md](content.md) | Changing any copy, facts, projects, contact details or the CV. |
 | [scroll-and-3d.md](scroll-and-3d.md) | Touching the scroll story, the WebGL stage, Thock, the laptop or the posters. |
+| [keyboard.md](keyboard.md) | Touching the keyboard page (`/keyboard`), the five hits on Thock, or the CV on that page. |
 | [testing.md](testing.md) | Before finishing a change: the checks and the visual QA matrix. |
 | [accessibility.md](accessibility.md) | Changing interactive pieces, motion, colour or copy structure. |
 | [performance.md](performance.md) | Adding weight: images, 3D, fonts, dependencies. |

@@ -164,9 +164,11 @@ function compute(force = false) {
 type Listener = () => void;
 const listeners = new Set<Listener>();
 let started = false;
+let frame = 0;
 
+/** Once a frame, for as long as somebody listens: the main page stays in memory behind /keyboard. */
 function loop() {
-  requestAnimationFrame(loop);
+  frame = listeners.size ? requestAnimationFrame(loop) : 0;
   syncTimeline();
 }
 
@@ -188,12 +190,12 @@ function start() {
   window.addEventListener("load", remeasure);
   document.fonts?.ready.then(remeasure).catch(() => {});
   if ("ResizeObserver" in window) new ResizeObserver(remeasure).observe(document.body);
-  requestAnimationFrame(loop);
 }
 
 export function subscribe(listener: Listener) {
   start();
   listeners.add(listener);
+  if (!frame) frame = requestAnimationFrame(loop);
   return () => {
     listeners.delete(listener);
   };
