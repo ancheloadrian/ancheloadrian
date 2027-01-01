@@ -20,6 +20,73 @@ largest bump among them and lists them all.
 
 ---
 
+## 1.5.0 — 2027-01-01 · Thock introduces Adrian, the software comes first, and AI isn't mentioned
+
+**Type:** minor · **Where:** Claude Code session
+
+### Summary
+"HI, I'M / ADRIAN!" looked odd to Adrian, because it is Thock who stands on it. The headline is **MEET / ADRIAN!** now, and
+every page speaks about Adrian in the third person. He also asked that the site never mentions AI and simply says what
+he can do, and reminded us that he is a software engineer first, with 3D, video and images as his second priority. So
+every mention of AI is gone, and the software leads everywhere, from the landing's cards to the line in Contact.
+
+### Changes
+
+The landing
+- **Changed**: the headline is "MEET / ADRIAN!" (`hero` in `src/content.ts`), on the share card and in its description too.
+  It is a little narrower than the old one, so Thock's mitt no longer touches the last letter.
+- **Changed**: "Let's talk" is "Say hello".
+- **Changed**: the cards start with the software (Design, Frontend, Backend, Delivery) and end with Video, Images and 3D. The
+  first screen shows Design, Frontend and Backend; Video used to stand beside Frontend (`src/ui/hero.tsx`).
+
+The words on every page
+- **Changed**: about forty sentences, labels and captions from "I" to "Adrian" and "he". "How I build a feature" is "How
+  Adrian builds a feature", "What I did" is "What Adrian did", "Let's build something." is "Work with Adrian.", "Write to
+  me" is "Send an email", and the keyboard page says "Adrian's CV is hidden under this keyboard".
+- **Removed**: everything about AI. The Visuals section, its cards, the skills and the page description say what he can do
+  and nothing about how: "Generation" is "Creation", and the film's lime clip is tagged "Created" and "stands for a shot
+  that was never filmed".
+- **Removed**: what the site repeated from the CV about AI coding tools: a sentence in About, three skills, a line and three
+  keywords in the Herth+Buss case study, and the same on the keyboard page (Projects, a group in Skills, Resume, and the CV
+  copied as text).
+- **Changed**: the line in Contact is "Software first, with the visuals to match.", where the two used to weigh the same.
+
+Layout (`src/app/globals.css`)
+- **Changed**: the walkthrough's longer title stands on two balanced lines beside the laptop and stays on one line on
+  phones, where it gets a little smaller below 397 px.
+- **Changed**: Contact's title gets a little smaller below 334 px, so that it keeps its two lines on the narrowest phones.
+
+Tools and docs
+- **Added**: `npm run copy` also reports the first person and any mention of AI. In 1.4.0 it finds 69 places, now none.
+- **Added**: the three rules at the top of `docs/content.md` and in `CLAUDE.md`, and why in
+  `docs/decisions/0010-third-person.md`. The README, the testing, development and keyboard docs, the backlog and
+  `portfolio-variants.md` follow.
+
+### Design files
+Updated specs 01, 02, 04, 05 and 08, the notes in `design/tokens.json` (no value changed) and `design/README.md`. Made the
+share card again; the icons came out the same and were left alone. Recaptured the 51 frames in which something changed. The
+posters, the film and the model sheets were not touched: nothing in the 3D changed, and no word inside the film.
+
+### Checks
+`npm run check`, `npm run copy` and `npm run build` clean, every route static. All in headless Chromium.
+- **Old and new side by side** at 19 sizes from 320 × 568 to 2560 × 1300: the headline clear of Thock, "Say hello" inside its
+  blob, the walkthrough's column whole in the intro and in all four chapters, the laptop's panel as tall as before (within
+  1 px), nothing scrolling sideways. The keyboard page's title card at 17 sizes.
+- **The production build**: no AI and no first person in any of its 64 pages, scripts and style sheets. All twenty checks
+  pass: "Say hello" and the cards lead where they should, a case study opens and closes, all 27 skill keycaps and the three filters on the keyboard
+  page answer, the CV copies as text, no console errors.
+- Looked at all 51 frames and the share card, and turned the landing's fan through its seven cards on a desktop and a phone.
+
+### Known issues and follow-ups
+- **The CV still mentions AI.** `public/cv.pdf`, which people download from the site, says "Used Claude Code and Codex to
+  support development, debugging, and code review." and lists them as keywords. Only Adrian can change that file.
+- The repository is public, and its README, which also shows on Adrian's GitHub profile, has a section about working with
+  Claude Code. It is a guide for whoever works on the site, so it stayed; he may want it somewhere less visible.
+- The skills and subagents in `.claude/` are not in the repository. Adrian's own copies of `content-edit`,
+  `content-guardian` and `copy-seo-editor` may still ask for the first person; `CLAUDE.md` and `docs/content.md` win.
+
+---
+
 ## 1.4.0 — 2027-01-01 · The keyboard portfolio joins the site, and Thock falls to it
 
 **Type:** minor · **Where:** Claude Code session

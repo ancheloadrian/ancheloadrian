@@ -6,7 +6,7 @@
    a page by itself (CasePage, from src/app/work/<slug>/page.tsx). Both draw the same CaseStudy. */
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, type MouseEvent } from "react";
-import { casePath, caseProjects, caseStudies, caseTitle, hero, site, type Project } from "../content";
+import { casePath, caseProjects, caseStudies, caseTitle, hero, projectLabels, site, type Project } from "../content";
 import { Frame } from "./frame";
 import { Footer } from "./footer";
 import { ArrowSide } from "./shared";
@@ -51,7 +51,7 @@ function CaseStudy({ p, titleId, close, turn }: { p: Project; titleId: string; c
       <h1 id={titleId} className="display">{p.title}</h1>
       <p className="lead">{cs.context}</p>
       <Frame p={p} />
-      <h2>What I did</h2>
+      <h2>{projectLabels.contribution}</h2>
       <ul className="did">
         {cs.did.map((d) => (
           <li key={d}>

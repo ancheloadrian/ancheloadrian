@@ -7,13 +7,31 @@ All copy and facts live in `src/content.ts`: `profile`, `contact`, `site`
 card's description, `src/app/opengraph-image.alt.txt`, and the keyboard page, see
 [below](#the-keyboard-page).)
 
+## Three rules for every word
+
+Adrian set them on 1 January 2027. They hold on every page, for everything a visitor, a screen reader or a
+search engine can read, buttons and alt texts included. Why, and what it changed:
+[decisions/0010](decisions/0010-third-person.md).
+
+1. **Third person.** The site speaks *about* Adrian: "Adrian" the first time in a block, "he" after that. Never
+   "I", "my", "we", "our" or "let's". Thock stands beside the words, so a first person would be his.
+   Speaking to the visitor is fine ("You're on one now.").
+2. **Nothing about AI**, for the visuals or for the code: no "AI", no name of an AI tool, no "prompt", no
+   "generated" picture or film. Say what he can do ("Adrian makes new pictures from a brief or a reference
+   image.") and nothing about how it is made, so no "hand-made" either. The CV has one line and three
+   keywords about AI coding tools (Herth+Buss); they stay off the site.
+3. **Software first.** He is a software engineer. Video, images and 3D are his second priority: they come
+   after the software on the page, among the landing's cards and in every sentence that names both.
+
+`npm run copy` finds slips against the first two. The third needs a reader.
+
 ## Where facts come from
 
 - **The CV (`public/cv.pdf`) is the only source** for roles, dates, employers,
   education, skills and contact details. Don't add a fact that isn't on it (no
   invented metrics, clients, certifications or awards). If Adrian gives a new
   fact in a session, use it and say so in the version entry.
-- The copy is **first person**, rewritten from the CV.
+- The copy is rewritten from the CV, in the third person.
 - **Name**: Adrian goes by Adrian. Use "Adrian Anchelo" (the CV's order) in full
   and "Adrian" alone in the headline and logo. **One exception, his choice** (31 December 2026): the
   title in browser tabs and search results is "Anchelo Adrian", nothing added, in the order of the
@@ -30,11 +48,10 @@ card's description, `src/app/opengraph-image.alt.txt`, and the keyboard page, se
 - **Royal Crown Bearings is not on the CV.** It is Adrian's own project; its facts
   come from its repository and live site. Don't write "from the CV" about it.
 - **The visuals are not on the CV either.** Adrian said it himself (31 December 2026): he edits
-  video and generates it; he generates, edits and enhances images, all with AI; he makes 3D
-  models with AI; and he builds 3D websites. That is all that is known, so the site says what
-  each of them is and names no tools, clients, numbers or finished work until he gives them.
-  "Like this one" is the one example the site can point to: it is a 3D website, and Thock is a
-  3D model made with AI.
+  video and makes it; he makes, edits and enhances images; he makes 3D models; and he builds 3D
+  websites. That is all that is known, so the site says what he can do and names no tools,
+  clients, numbers or finished work until he gives them. "Like this one" is the one example the
+  site can point to: it is a 3D website, and Thock is a 3D model made for it.
 
 ## The walkthrough and the work
 
@@ -55,11 +72,12 @@ card's description, `src/app/opengraph-image.alt.txt`, and the keyboard page, se
 
 ## Visuals
 
-Video, images and 3D are the second thing Adrian offers, beside the software. They are mentioned
-where they help a visitor and nowhere else: the clapperboard and three cards on the landing, their
-own section after Selected work, one paragraph in About, a skills group, "Software, visuals, or
-both." in Contact, and the page description. The headline and the job title stay about software,
-because that is what the CV and most visitors come for.
+Video, images and 3D are the second thing Adrian offers, after the software. They are mentioned
+where they help a visitor and nowhere else: the clapperboard on the landing and three cards behind the
+software's, their own section after Selected work, the last paragraph in About, the last skills group,
+"Software first, with the visuals to match." in Contact, and the end of the page description. The
+headline and the job title stay about software, because that is what he mainly does, and what the CV and
+most visitors come for.
 
 Everything shown in the section is a **stand-in** with Thock as the actor: the film, the picture
 before and after, the model as a mesh and finished. All of it was made for this page, and its
@@ -90,7 +108,9 @@ the client agrees to it being shown. Then:
 ## The keyboard page
 
 `/keyboard` is the CV itself, so it says what the CV says, in the CV's own sentences. Only the punctuation is
-adapted to the rules below ("2023 to 2025", no colons), and "MS SQL Server" stays as it is printed.
+adapted to the rules below ("2023 to 2025", no colons), "MS SQL Server" stays as it is printed, and the line and
+keywords about AI tools are left out. The CV's sentences have no "I" in them, so they can stay as they are; the
+words around them are in the third person ("Reach Adrian by email").
 
 - `src/keyboard/cv.ts` holds the roles, the degree, the three projects with every line and keyword, and the
   grouping of the keywords for Skills. Names, dates, contact details and keywords that the main page shows too
@@ -107,7 +127,11 @@ When the CV changes: `docs/keyboard.md`, Recipes.
 
 | Copy | Keep to | Why |
 | --- | --- | --- |
-| `hero.tagline` | two lines, up to 25 letters each | they stand between the logo and "HI", beside Thock's helmet |
+| `hero.tagline` | two lines, up to 25 letters each | they stand between the logo and "MEET", beside Thock's helmet |
+| `hero.line1` | four capitals, no wider than "MEET" | Thock's mitt is right behind the last letter |
+| `hero.cta` | two short words, about 58 px wide at 15 px | the blob is 112 px wide on small screens |
+| `contact.title` | two lines, no wider than "WORK WITH" | it is set as large as the screen allows |
+| `walkthrough.title` | about 27 letters | one line on a phone, two in the column beside the laptop |
 | `chapters[].summary` | about 130 characters | three lines on a phone |
 | `chapters[].detail` | list items one line, the decision three, the code four | the chapters share one cell; the tallest sets its height |
 | `chapters[].card`, `video.card`, `images.card`, `threeD.card` | about 40 characters | two lines on the landing card; the chapters' also in the walkthrough's intro |
@@ -137,7 +161,8 @@ themselves, and `npm run copy` complains if the page is missing. The project's
 
 ## Voice
 
-Playful and confident like a toy brand, precise like an engineer. Short
+Playful and confident like a toy brand, precise like an engineer, always about Adrian and never as him
+(the [three rules](#three-rules-for-every-word)). Short
 sentences, plain words, no buzzwords, no exclamation marks except the headline's.
 UI labels are verbs or nouns that say what happens ("Download CV", "Skip to work").
 
@@ -156,7 +181,8 @@ read, alt texts and labels included:
 - British spelling with -ize, as on the CV: catalogue, modelling, optimize.
 
 `npm run copy` (server running) reads the whole page, the case studies, the keyboard page with its seven
-sections and the head, and lists anything that breaks these rules. The `copy-seo-editor` subagent fixes the text.
+sections and the head, and lists anything that breaks these rules or the first two of the three above. The
+`copy-seo-editor` subagent fixes the text.
 
 ## When you change content
 

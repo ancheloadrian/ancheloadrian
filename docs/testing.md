@@ -13,7 +13,7 @@ npm run build     # must stay "○ /  (Static)"
 ## Every copy change
 
 ```bash
-npm run copy              # no colons, long dashes or double hyphens; title, headings, alt texts, structured data
+npm run copy              # punctuation, nothing in the first person, nothing about AI; title, headings, alt texts, structured data
 npm run copy -- --all     # then read it all once, in page order
 ```
 
@@ -31,7 +31,7 @@ the image diff). Check:
 
 | Where | Look for |
 | --- | --- |
-| Landing, every size | Thock's soles on the cap line of "ADRIAN!", nothing overlapping the tagline or "I'M", all five nav pills whole, no horizontal scroll |
+| Landing, every size | Thock's soles on the cap line of "ADRIAN!", nothing overlapping the tagline or "MEET", all five nav pills whole, no horizontal scroll |
 | Mid-jump | Thock visible on screen the whole way (not off the top) |
 | Workspace and each chapter, every size | title or tabs, copy, steps, buttons and note all on screen; Thock fully inside the panel, never over the laptop's display; the screen shows the right step; the copy block doesn't jump between chapters |
 | Work → contact, case study | no 3D left over the sections; cards and buttons line up; diagrams readable |

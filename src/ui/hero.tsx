@@ -7,8 +7,8 @@ import { ArrowDown, ArrowSide, ArrowUpRight, CvButton, Rings } from "./shared";
 import { hitPicture } from "./way-down";
 
 /* The landing screen, composed like the lomo reference: nav pills, a small
-   three-line tagline, the giant two-line greeting with Thock standing on the
-   second line, the black "Let's talk" blob beside him, two floating props
+   two-line tagline, the giant two-line headline with Thock standing on the
+   second line, the black "Say hello" blob beside him, two floating props
    (a cursor and a clapperboard), and a fan of cards with round arrows. */
 
 export function Hero({ way }: { way: WayDown }) {
@@ -40,7 +40,7 @@ export function Hero({ way }: { way: WayDown }) {
           <span className="l1" aria-hidden="true">{hero.line1}</span>{" "}
           <span className="l2" aria-hidden="true">{hero.line2}</span>{" "}
           <span className="sr-only">
-            Hi, I’m {profile.fullName}, {profile.role.toLowerCase()} at {profile.employer}.
+            Meet {profile.fullName}, {profile.role.toLowerCase()} at {profile.employer}.
           </span>
         </h1>
 
@@ -68,11 +68,11 @@ export function Hero({ way }: { way: WayDown }) {
   );
 }
 
-/** The cards, in the order the fan turns. Four play a chapter of the walkthrough; Video, Images and
-    3D lead to their blocks in the Visuals section. The fan opens on Frontend, with Video and
-    Backend at its sides: software to the right, visuals to the left. */
+/** The cards, in the order the fan turns: the software first, because that is Adrian's work, then the
+    visuals. The first four play a chapter of the walkthrough; Video, Images and 3D lead to their
+    blocks in the Visuals section. The fan opens on Frontend, with Design and Backend at its sides. */
 const made = { video, images, "3d": threeD };
-const cards = (["design", "3d", "images", "video", "frontend", "backend", "delivery"] as const).map((id) => {
+const cards = (["design", "frontend", "backend", "delivery", "video", "images", "3d"] as const).map((id) => {
   if (id in made) {
     const { label, card } = made[id as keyof typeof made];
     return { id, label, card, does: "Go to this part of Visuals", open: () => scrollToId(id) };
@@ -109,7 +109,7 @@ function Fan() {
     },
   };
   return (
-    <div className="fan" role="group" aria-label={`What I do, ${n} cards`} onKeyDown={onKey}>
+    <div className="fan" role="group" aria-label={`What Adrian does, ${n} cards`} onKeyDown={onKey}>
       <button type="button" className="fan-arrow prev" aria-label={`Previous card, ${cards[prev].label}`} onClick={() => setI(prev)}>
         <ArrowSide dir="left" />
       </button>

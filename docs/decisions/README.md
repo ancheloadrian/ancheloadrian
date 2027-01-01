@@ -15,6 +15,7 @@ rewrite old ones, add a new one that supersedes them.
 | [0007](0007-visuals-section.md) | One Visuals section for video, images and 3D, shown with demos | Accepted 1.3.0, until there is real work |
 | [0008](0008-case-study-pages.md) | Case studies get pages of their own and still open over the page | Accepted 1.3.0 |
 | [0009](0009-keyboard-page.md) | The keyboard portfolio becomes a page here, and Thock falls to it | Accepted 1.4.0 |
+| [0010](0010-third-person.md) | The site speaks about Adrian, puts the software first and never mentions AI | Accepted 1.5.0 |
 
 Shape: **Context** (what forced a choice) · **Decision** · **Consequences** (good
 and bad) · **Revisit if**.

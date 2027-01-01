@@ -28,17 +28,17 @@ If a gap looks wrong, look for a padding that isn't one of these three.
 ## Selected work (`#work`)
 
 - Title "Selected work" with its line (`workIntro`): "The first is a live site you can visit.
-  The other three are client projects from my CV, shown as simplified diagrams."
+  The other three are client projects from Adrian's CV, shown as simplified diagrams."
 - One row per project, separated by a 1.5 px ink rule (none above the first): frame left
   (1.25fr), text right (1fr); every other row mirrors, and the frame keeps the wider column.
 - **Frame** (a `figure`): mist, radius 30, padding clamp(14px, 2.2vw, 30px). Inside:
   the laptop's finished screen (Royal Crown Bearings: the live product page, one
   part on the list), a real screenshot if the project has one, or a diagram
   (client projects). Under it a 13 px caption (#55554f) says what it is:
-  "Recreated from the project's source, with sample data", "Simplified from my CV. The
+  "Recreated from the project's source, with sample data", "Simplified from the CV. The
   boxes are areas of work, not the real module names".
 - **Text**: meta (14 px muted: "Catalogue and enquiry site · 2026"; the years never break apart), title
-  clamp(34px, 3.6vw, 58px), then The brief / What I did / The outcome
+  clamp(34px, 3.6vw, 58px), then The brief / What Adrian did / The outcome
   (`projectLabels`) as a definition list (13 px muted labels, 16.5 px text),
   keyword chips, and links ("Visit the live site", "Replay the walkthrough",
   "Read the case study"; the first is lime).
@@ -63,8 +63,11 @@ smaller gaps, a row of three shows its titles only, and the steps wrap to
 ## Visuals (`#visuals`)
 
 What Adrian makes besides software: **Video** (`#video`), **Images** (`#images`) and **3D**
-(`#3d`). Each block is where its card on the landing leads, so each has something to try, the
-same shape of text as a project (title, labelled lines, a lime button) and its own way on.
+(`#3d`). It is his second priority, so it stands after the walkthrough and the work, and its
+introduction starts from the software: "The person who builds your app can also make the video, images
+and 3D that explain it." Each block is where its card on the landing leads, so each has something to
+try, the same shape of text as a project (title, labelled lines, a lime button) and its own way on.
+The lines say what he can do, never with what (`docs/content.md`).
 
 1. **Video** has the first row: the editing desk in a frame on the left (1.12fr). On the right the
    section's introduction (`.statement`, About's large type) and Video's own text are **one block**,
@@ -76,8 +79,8 @@ same shape of text as a project (title, labelled lines, a lime button) and its o
 
 | Block | Lines | Buttons |
 | --- | --- | --- |
-| Video | Editing, Generation | Ask about a video |
-| Images | Generation, Editing, Enhancement | Ask about an image |
+| Video | Editing, Creation | Ask about a video |
+| Images | Creation, Editing, Enhancement | Ask about an image |
 | 3D | Models, Websites ("You're on one now.") | Ask about 3D, See Thock jump again (`#top`) |
 
 ### Two pictures to compare
@@ -111,14 +114,14 @@ Graphite, radius 14. Top to bottom:
    350 px wide).
 3. **A ruler** (11 px labels, "0 s", "3 s", "6 s", and a tick every half second).
 4. **Two tracks**: shots (56 px, 46 on phones; each clip repeats a frame of its shot, without the
-   title, and carries a tag, "Footage" or "Generated") and titles (26 px, #3b3b38; one that doesn't
+   title, and carries a tag, "Footage" or "Created") and titles (26 px, #3b3b38; one that doesn't
    fit ends in "…"). Everything is
    placed in seconds (`--s`, `--d`, `--t`, `--len`), 3 px between clips.
 5. **The playhead**: a 2 px paper line with an ink edge and a home-plate handle.
 
-The generated clip is **lime** because its shot is: that is the one thing to notice, and
+The created clip is **lime** because its shot is: that is the one thing to notice, and
 how the two skills fit in one picture. The caption says what it is: "A demo cut starring
-Thock. The lime clip stands for a shot made with AI."
+Thock. The lime clip stands for a shot that was never filmed."
 
 ### The demo film
 
@@ -154,18 +157,19 @@ It is a **stand-in** until Adrian has clips of his own to show; how to swap it i
 
 ## Experience (`#experience`)
 
-A list of roles, each a three-column row (when · title + organisation · what I
+A list of roles, each a three-column row (when · title + organisation · what he
 did) under a 1.5 px ink rule: "2025 to present, Senior Software Engineer";
 "2023 to 2025, Software Engineer"; "2021 to 2022, Internship". Titles
-clamp(22px, 2.2vw, 32px) / 700. What I did: one sentence (18 px / 600), then two or
-three short points from the CV (16 px, #45453f, 6 px ink dots).
+clamp(22px, 2.2vw, 32px) / 700. What he did: one sentence (18 px / 600), then two or
+three short points from the CV (16 px, #45453f, 6 px ink dots), in the third person: "Guides
+development" today, "Supported production releases" before.
 
 ## Contact (`#contact`)
 
-- Title "Let's build something." at clamp(54px, 12.4vw, 214px), with "Software, visuals, or
-  both." (17 px / 600, muted) under it.
+- Title "Work with / Adrian." at clamp(min(54px, 16.2vw), 12.4vw, 214px), two lines at every size,
+  with "Software first, with the visuals to match." (17 px / 600, muted) under it.
 - Four cards (radius 24, min height 150, padding 20): **Email** (lime card, solid
-  ink "Write to me" button + Copy), **Phone** (Call + Copy), **LinkedIn** (Open
+  ink "Send an email" button + Copy), **Phone** (Call + Copy), **LinkedIn** (Open
   profile ↗), **CV** ("Two pages, PDF", primary lime "Download CV" button).
 - Four across only while the email address fits on one line (above 1240 px); under that a 2 × 2 grid.
 - Contact details are exactly as on the CV (see `docs/content.md`).
@@ -190,7 +194,7 @@ address of its own and shows in **two ways, with the same content**:
   a reload. The same, in the flow of a page, with the footer under it.
 
 At most 1180 px wide. A top row that stays in view (logo, "Back to work"), role line, title
-clamp(48px, 9vw, 130px), lead paragraph, the diagram, "What I did" as a list with lime dot
+clamp(48px, 9vw, 130px), lead paragraph, the diagram, "What Adrian did" as a list with lime dot
 bullets, the CV's keywords, and an end row: "Back to work" and "On to Vouch Sales →". Sub-headings
 clamp(21px, 2vw, 28px) / 700. Everything but the running text shares both edges.
 

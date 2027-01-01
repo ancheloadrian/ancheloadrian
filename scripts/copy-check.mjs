@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 // npm run copy — reads every word a visitor, a screen reader or a search engine gets from the
 // running site (text, alt texts, labels, meta tags, structured data, on the home page, on every case
-// study's page and on the keyboard page with its seven sections) and checks it against the punctuation
-// rules in docs/content.md, then the basics of SEO, page by page. What the keyboard page only says
-// during a game is read from src/keyboard/words.ts.
+// study's page and on the keyboard page with its seven sections) and checks it against the rules in
+// docs/content.md (punctuation, nothing in the first person, nothing about AI), then the basics of SEO,
+// page by page. What the keyboard page only says during a game is read from src/keyboard/words.ts.
 //   node scripts/copy-check.mjs          problems only
 //   node scripts/copy-check.mjs --all    every string as well, to proofread in one go
 // Needs a server (npm run dev, or npm run build && npm start). Exits 1 if anything is wrong.
@@ -21,6 +21,9 @@ const RULES = [
   [/ {2,}/, "double space"],
   [/\s[,.;!?](\s|$)/, "space before punctuation"],
   [/\b(\w+) \1\b/i, "repeated word"],
+  // the site speaks about Adrian: with Thock beside the words, "I" would be Thock
+  [/\b(I|I[’'](m|ve|d|ll)|me|my|mine|myself|we|we[’'](re|ve|d|ll)|us|our|ours|ourselves|let[’']s)\b/i, "first person"],
+  [/\b(AI|artificial intelligence|Claude|Codex|Copilot|ChatGPT|Midjourney|prompts?)\b/i, "mentions AI"],
 ];
 const TITLE_MAX = 60, DESCRIPTION = [110, 160]; // characters shown in search results, about
 

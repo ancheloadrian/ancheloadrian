@@ -3,6 +3,10 @@
  * truth for roles, dates, employers, skills and contact details; the Royal
  * Crown Bearings copy comes from that project's own repository and live site.
  *
+ * Three rules for every word a visitor can read (docs/content.md): it speaks about Adrian in the
+ * third person, because Thock stands beside it and "I" would be him; it never mentions AI; and the
+ * software comes first, the visuals second. `npm run copy` checks the first two.
+ *
  * Change a word here and every section that uses it updates.
  */
 
@@ -20,8 +24,9 @@ export const profile = {
 } as const;
 
 export const contact = {
-  /** Under the "Let's build something." title. */
-  intro: "Software, visuals, or both.",
+  /** The title is two lines, as it breaks on the page. */
+  title: ["Work with", "Adrian."],
+  intro: "Software first, with the visuals to match.",
   email: "ancheloadrian5@gmail.com",
   /** Formatted exactly as on the CV. */
   phoneDisplay: "+94 (76) 62 52 770",
@@ -40,13 +45,13 @@ export const site = {
   title: "Anchelo Adrian",
   /** 110 to 160 characters. */
   description:
-    "Adrian Anchelo is a senior software engineer who builds business apps with C#, .NET and SQL Server. He also makes 3D websites, and video and images with AI.",
+    "Adrian Anchelo is a senior software engineer who builds business apps with C#, .NET and SQL Server. He also makes video, images, 3D models and 3D websites.",
   /** The public address, without a slash at the end. The canonical links, the share image and the
       sitemap are built from it. */
   url: "https://ancheloadrian.com",
   /** What the share card shows, for the pages that name it themselves. The home page's own, longer
       description is src/app/opengraph-image.alt.txt. */
-  cardAlt: "“Hi, I’m Adrian!” in large letters. Thock, a small character with a red Esc key for a helmet, stands on the name.",
+  cardAlt: "“Meet Adrian!” in large letters. Thock, a small character with a red Esc key for a helmet, stands on the name.",
 } as const;
 
 /** The nav pills, in page order. */
@@ -59,37 +64,37 @@ export const navLinks = [
 ] as const;
 
 /** The landing screen. The tagline is the CV's own description, cut to two lines that break where a
-    reader would pause. */
+    reader would pause. The headline is Thock introducing Adrian: he stands on it, so it can't say "I'm". */
 export const hero = {
   logo: "adrian",
   badge: "dev",
   tagline: ["Senior software engineer", "building business apps"],
-  line1: "HI, I’M",
+  line1: "MEET",
   line2: "ADRIAN!",
-  cta: "Let’s talk",
+  cta: "Say hello",
 } as const;
 
 /** About: large statements. Parts marked `mark` get a lime highlighter, one per paragraph. */
 export const aboutParagraphs: ReadonlyArray<ReadonlyArray<{ text: string; mark?: boolean }>> = [
   [
-    { text: "I’m a senior software engineer at Ascentic in Colombo. I own " },
+    { text: "Adrian is a senior software engineer at Ascentic in Colombo. He owns " },
     { text: "backend features", mark: true },
     { text: " from the first conversation about requirements to the release that puts them in production." },
   ],
   [
-    { text: "Most of my work is in C#, .NET and SQL Server. I build modular systems and ERP integrations, and I use code reviews, refactoring and CI/CD to keep the code " },
+    { text: "Most of his work is in C#, .NET and SQL Server. He builds modular systems and ERP integrations, and uses code reviews, refactoring and CI/CD to keep the code " },
     { text: "easy to change", mark: true },
     { text: "." },
   ],
   [
-    { text: "I work closely with stakeholders and cross-functional teams to " },
+    { text: "He works closely with stakeholders and cross-functional teams to " },
     { text: "clarify requirements", mark: true },
-    { text: " and spot technical risks early. Claude Code and Codex help me develop, debug and review code." },
+    { text: ", spot technical risks early and deliver on time." },
   ],
   [
-    { text: "Beyond software, I edit footage, make " },
+    { text: "Beyond software, he edits footage, makes " },
     { text: "video, images and 3D models", mark: true },
-    { text: " with AI, and build 3D websites like this one. All of it helps when a product is easier to show than to explain." },
+    { text: ", and builds 3D websites like this one. All of it helps when a product is easier to show than to explain." },
   ],
 ];
 
@@ -111,11 +116,11 @@ export const experience: ReadonlyArray<Role> = [
     client: "Herth+Buss",
     start: "2025",
     end: "present",
-    summary: "I own backend features end to end, from complex business requirements through design to production.",
+    summary: "Adrian owns backend features end to end, from complex business requirements through design to production.",
     points: [
-      "Contribute to architecture decisions about application design, integration patterns, data access and service boundaries.",
-      "Guide development through code reviews, refactoring and engineering discussions.",
-      "Improve how we build and release, with automation and CI/CD.",
+      "Contributes to architecture decisions about application design, integration patterns, data access and service boundaries.",
+      "Guides development through code reviews, refactoring and engineering discussions.",
+      "Improves how software is built and released, with automation and CI/CD.",
     ],
   },
   {
@@ -124,7 +129,7 @@ export const experience: ReadonlyArray<Role> = [
     client: "Brainsafe & Vouch",
     start: "2023",
     end: "2025",
-    summary: "I built and maintained production full-stack business applications on .NET and SQL Server.",
+    summary: "He built and maintained production full-stack business applications on .NET and SQL Server.",
     points: [
       "Implemented complex workflows for client-facing and internal enterprise systems.",
       "Supported production releases and resolved issues to keep the systems stable.",
@@ -136,7 +141,7 @@ export const experience: ReadonlyArray<Role> = [
     org: "Ascentic",
     start: "2021",
     end: "2022",
-    summary: "I added features and fixed defects across HR and research consent applications.",
+    summary: "He added features and fixed defects across HR and research consent applications.",
     points: [
       "Extended role-based access control with user-based authorization.",
       "Worked with developers, QA and stakeholders to clarify requirements and break down features.",
@@ -152,8 +157,9 @@ export const education = {
   end: "2023",
 } as const;
 
-/** The keyword lists from the three CV projects, grouped and nothing added; and the visuals, which
-    are Adrian's own words (see `visuals` below). Six groups fill two rows of three. */
+/** The keyword lists from the three CV projects, grouped and nothing added (the AI tools are left out,
+    see docs/content.md); and last the visuals, which Adrian told us himself (see `visuals` below). Six
+    groups fill two rows of three. */
 export const skills: ReadonlyArray<{ group: string; items: ReadonlyArray<string> }> = [
   {
     group: "Backend",
@@ -167,23 +173,23 @@ export const skills: ReadonlyArray<{ group: string; items: ReadonlyArray<string>
   { group: "Frontend", items: ["React", "Next.js", "SSR"] },
   {
     group: "Practice",
-    items: ["Git", "CI/CD", "Agile development", "Performance optimization", "Production systems", "AI-assisted development", "Claude Code", "Codex"],
+    items: ["Git", "CI/CD", "Agile development", "Performance optimization", "Production systems"],
   },
   {
     group: "Visuals",
-    items: ["Video editing", "AI video generation", "AI image generation", "AI image editing", "AI image enhancement", "AI 3D modelling", "3D websites"],
+    items: ["Video editing", "Video creation", "Image creation", "Image editing", "Image enhancement", "3D modelling", "3D websites"],
   },
 ];
 
 /**
- * Visuals, the other thing Adrian does: video, images and 3D. In his words (31 December 2026) he
- * edits video and generates it; generates, edits and enhances images, all with AI; models in 3D
- * with AI; and builds 3D websites. None of it is on the CV. So the copy says what each of them is
- * and stops there: no tools, clients or results until he gives them.
+ * Visuals, the second thing Adrian does, after the software: video, images and 3D. He told us that he
+ * edits video and makes it; makes, edits and enhances images; makes 3D models; and builds 3D
+ * websites. None of it is on the CV. So the copy says what he can do and stops there: no tools,
+ * clients or results until he gives them, and nothing about AI, ever (docs/content.md).
  */
 export const visuals = {
   title: "Visuals",
-  intro: "The person who builds your app can also make the video, images and 3D that explain it, often with AI.",
+  intro: "The person who builds your app can also make the video, images and 3D that explain it.",
 } as const;
 
 /** One line of what he does in a block of the Visuals section: a small label and a sentence. */
@@ -192,10 +198,10 @@ export type Point = { title: string; body: string };
 export const video = {
   label: "Video",
   /** On its card on the landing screen, like a chapter's `card`. */
-  card: "Edited from footage or generated with AI",
+  card: "Edited footage and shots you can’t film",
   points: [
-    { title: "Editing", body: "I cut footage into a finished video, with the right shots in the right order at the right length." },
-    { title: "Generation", body: "When there is nothing to film, I make the shot with AI from a written prompt or a still image." },
+    { title: "Editing", body: "Adrian cuts footage into a finished video, with the right shots in the right order at the right length." },
+    { title: "Creation", body: "When there is nothing to film, he makes the shot from a brief or a still image." },
   ] as ReadonlyArray<Point>,
   links: [{ label: "Ask about a video", href: "#contact" }],
   /** The film on the section's timeline: a stand-in with Thock until there are clips of Adrian's
@@ -205,12 +211,12 @@ export const video = {
     length: 9,
     /** The moment shown before it plays. */
     posterAt: 6.2,
-    caption: "A demo cut starring Thock. The lime clip stands for a shot made with AI.",
+    caption: "A demo cut starring Thock. The lime clip stands for a shot that was never filmed.",
     alt: "Nine-second demo film without sound. Thock balances a product on his helmet, and three more Thocks look at it and don’t get it. Then he rides past on a paper plane, and all three cheer.",
     shots: [
       { id: "product", start: 0, made: "Footage", title: ["You have", "a product."] },
       { id: "crowd", start: 2.2, made: "Footage", title: ["Nobody", "gets it yet."] },
-      { id: "plane", start: 4.2, made: "Generated", title: ["Add a shot", "you can’t film."] },
+      { id: "plane", start: 4.2, made: "Created", title: ["Add a shot", "you can’t film."] },
       { id: "cheer", start: 6.9, made: "Footage", title: ["Now", "they do."] },
     ],
   },
@@ -229,11 +235,11 @@ export type Comparison = {
 
 export const images = {
   label: "Images",
-  card: "Generated, edited and enhanced with AI",
+  card: "Created, edited and enhanced",
   points: [
-    { title: "Generation", body: "I make new pictures with AI, from a written prompt or a reference image." },
-    { title: "Editing", body: "I use AI to swap the background, change the light or remove an object that shouldn’t be there." },
-    { title: "Enhancement", body: "I turn small, blurry or grainy pictures into ones that are sharp enough to use." },
+    { title: "Creation", body: "Adrian makes new pictures from a brief or a reference image." },
+    { title: "Editing", body: "He swaps the background, changes the light or removes an object that shouldn’t be there." },
+    { title: "Enhancement", body: "He turns small, blurry or grainy pictures into ones that are sharp enough to use." },
   ] as ReadonlyArray<Point>,
   links: [{ label: "Ask about an image", href: "#contact" }],
   comparison: {
@@ -246,10 +252,10 @@ export const images = {
 
 export const threeD = {
   label: "3D",
-  card: "Models made with AI, and 3D websites",
+  card: "Models, characters and websites",
   points: [
-    { title: "Models", body: "With AI, I make 3D models of products, objects and characters." },
-    { title: "Websites", body: "I build websites with live 3D that moves as you scroll. You’re on one now." },
+    { title: "Models", body: "Adrian makes 3D models of products, objects and characters." },
+    { title: "Websites", body: "He builds websites with live 3D that moves as you scroll. You’re on one now." },
   ] as ReadonlyArray<Point>,
   links: [
     { label: "Ask about 3D", href: "#contact" },
@@ -258,7 +264,7 @@ export const threeD = {
   comparison: {
     left: { image: "model-mesh", tag: "Mesh" },
     right: { image: "model-finished", tag: "Finished" },
-    caption: "Thock himself, a 3D model made with AI for this site.",
+    caption: "Thock himself, a 3D model made for this site.",
     alt: "The same 3D model of Thock in two versions. The left one shows only the lines of the mesh. The right one shows the finished character with colour, light and a shadow.",
   } as Comparison,
 } as const;
@@ -308,12 +314,12 @@ export type Diagram = {
   below?: ReadonlyArray<DiagramBox>;
 };
 
-/** Under the "Selected work" heading. Royal Crown Bearings is my own project; the other three are on the CV. */
+/** Under the "Selected work" heading. Royal Crown Bearings is Adrian's own project; the other three are on the CV. */
 export const workIntro =
-  "The first is a live site you can visit. The other three are client projects from my CV, shown as simplified diagrams.";
+  "The first is a live site you can visit. The other three are client projects from Adrian’s CV, shown as simplified diagrams.";
 
-/** The three headings on every project card. */
-export const projectLabels = { brief: "The brief", contribution: "What I did", outcome: "The outcome" } as const;
+/** The three headings on every project card; a case study uses the middle one too. */
+export const projectLabels = { brief: "The brief", contribution: "What Adrian did", outcome: "The outcome" } as const;
 
 export const projects: ReadonlyArray<Project> = [
   {
@@ -324,7 +330,7 @@ export const projects: ReadonlyArray<Project> = [
     brief:
       "A Sri Lankan supplier of bearings, V-belts and oil seals needed its catalogue online, and a simple way for buyers to ask about several parts in one go.",
     contribution:
-      "I designed and built the site. It has a catalogue generated from Supabase as static pages, part search, an enquiry list that buyers can send, an admin console and push alerts for new enquiries.",
+      "He designed and built the site. It has a catalogue generated from Supabase as static pages, part search, an enquiry list that buyers can send, an admin console and push alerts for new enquiries.",
     outcome:
       "The site is live at royalcrownbearings.lk with 18 product categories, and every new enquiry reaches the team as a push notification.",
     stack: ["Astro", "Tailwind CSS", "Supabase", "Cloudflare Pages"],
@@ -346,7 +352,7 @@ export const projects: ReadonlyArray<Project> = [
     brief:
       "The store sells automotive aftermarket parts, and its pricing, inventory and orders live in SAP. Existing users had to be migrated, and administrators needed single sign-on.",
     contribution:
-      "I lead end-to-end backend development of a .NET 8 modular monolith. That covers user migration, Entra ID sign-in with role-based access and audit logging, SAP and REST integrations, background sync jobs and the Azure setup.",
+      "He leads end-to-end backend development of a .NET 8 modular monolith. That covers user migration, Entra ID sign-in with role-based access and audit logging, SAP and REST integrations, background sync jobs and the Azure setup.",
     outcome:
       "Pricing, inventory and order processing run through the SAP integration, and background jobs keep product data consistent across systems.",
     stack: [".NET 8", "C#", "ASP.NET Core", "SQL Server", "Azure App Service", "Entra ID", "SAP (SOAP)"],
@@ -354,7 +360,7 @@ export const projects: ReadonlyArray<Project> = [
     preview: {
       type: "diagram",
       alt: "Simplified diagram of the Herth+Buss platform. Customers use the storefront, and administrators sign in with Microsoft Entra ID. Both reach a .NET 8 modular monolith on Azure App Service, which talks to SAP ERP, the product data APIs and SQL Server.",
-      caption: "Simplified from my CV. The boxes are areas of work, not the real module names.",
+      caption: "Simplified from the CV. The boxes are areas of work, not the real module names.",
       diagram: {
         above: [
           { title: "Storefront", sub: "customer accounts and orders" },
@@ -382,18 +388,18 @@ export const projects: ReadonlyArray<Project> = [
     brief:
       "The platform runs on referrals. People create and share proposals, and those proposals turn into qualified leads.",
     contribution:
-      "I built the in-app proposal builder from scratch and added server-side rendering to the public pages, with Next.js at the front and a .NET 8 Minimal API behind it.",
+      "He built the in-app proposal builder from scratch and added server-side rendering to the public pages, with Next.js at the front and a .NET 8 Minimal API behind it.",
     outcome:
-      "Public pages render on the server for better performance and SEO, and I refined the features with testing clients during the early deployments.",
+      "Public pages render on the server for better performance and SEO, and the features were refined with testing clients during the early deployments.",
     stack: [".NET 8", "C#", "Minimal API", "Next.js", "SSR"],
     links: [{ label: "Read the case study", href: casePath("vouch-sales"), caseStudy: true }],
     preview: {
       type: "diagram",
       alt: "Simplified diagram of a proposal on its way through Vouch Sales. It is put together in the in-app builder, shared as a public page and comes back as a qualified lead. The platform runs on Next.js, with server-rendered public pages, and a .NET 8 Minimal API.",
-      caption: "Simplified from my CV. It shows the flow of a proposal, not the real interface.",
+      caption: "Simplified from the CV. It shows the flow of a proposal, not the real interface.",
       diagram: {
         steps: [
-          { title: "Proposal builder", hot: true, rows: ["Introduction", "What we offer", "Pricing"] },
+          { title: "Proposal builder", hot: true, rows: ["Introduction", "The offer", "Pricing"] },
           { title: "Shared page", sub: "a public link" },
           { title: "Qualified lead", sub: "back to the sender" },
         ],
@@ -414,15 +420,15 @@ export const projects: ReadonlyArray<Project> = [
     period: "2023 to 2025",
     brief: "The app supports athletes as they recover from a concussion. It runs in production on the web and on mobile.",
     contribution:
-      "As the only full-stack developer in a five-person team, I built and maintained the .NET backend and the React web interface, and managed release deployments.",
+      "As the only full-stack developer in a five-person team, he built and maintained the .NET backend and the React web interface, and managed release deployments.",
     outcome:
-      "I optimized API and database operations to cut response times for an app available on iOS and Android.",
+      "He optimized API and database operations to cut response times for an app available on iOS and Android.",
     stack: [".NET", "C#", "React", "Azure", "Azure Functions"],
     links: [{ label: "Read the case study", href: casePath("brainsafe"), caseStudy: true }],
     preview: {
       type: "diagram",
       alt: "Simplified diagram of the Brainsafe app. A React web app and the iOS and Android apps share one .NET backend on Azure, which reads from a database tuned for faster responses.",
-      caption: "Simplified from my CV. It shows how the pieces relate, not the real architecture.",
+      caption: "Simplified from the CV. It shows how the pieces relate, not the real architecture.",
       diagram: {
         above: [
           { title: "Web app", sub: "React" },
@@ -435,8 +441,9 @@ export const projects: ReadonlyArray<Project> = [
   },
 ];
 
-/** Long-form case studies for the CV projects, first person, from the CV. Each has a page at
-    /work/<slug>; its `context` is also the page's description in search results (110 to 160 characters). */
+/** Long-form case studies for the CV projects, from the CV's own lines (without the one about AI tools).
+    Each has a page at /work/<slug>; its `context` is also the page's description in search results
+    (110 to 160 characters). */
 export const caseStudies: Record<
   string,
   {
@@ -449,7 +456,7 @@ export const caseStudies: Record<
   "herth-buss": {
     role: "Senior Software Engineer at Ascentic",
     context:
-      "Herth+Buss sells automotive aftermarket parts. I lead the backend of its online store, which relies on SAP for prices, stock and orders.",
+      "Herth+Buss sells automotive aftermarket parts. Adrian leads the backend of its online store, which relies on SAP for prices, stock and orders.",
     did: [
       "Led end-to-end backend development of a .NET 8 modular monolith for the platform.",
       "Designed and implemented user migration and account management, with isolated customer data storage, validated bulk imports and rollback.",
@@ -458,12 +465,10 @@ export const caseStudies: Record<
       "Implemented background jobs that automate synchronization and keep data consistent across the integrated systems.",
       "Designed and provisioned the Azure App Service and SQL Server infrastructure for hosting and storage.",
       "Set up the repositories, Git branching strategy and development standards from the start of the project.",
-      "Used Claude Code and Codex to support development, debugging and code review.",
     ],
     keywords: [
       ".NET 8", "C#", "ASP.NET Core", "Azure App Service", "SQL Server", "Microsoft Entra ID", "Azure AD", "SSO", "RBAC",
       "User migration", "SAP integration", "SOAP", "REST APIs", "Modular monolith", "Background jobs", "Git", "CI/CD",
-      "AI-assisted development", "Claude Code", "Codex",
     ],
   },
   "vouch-sales": {
@@ -504,7 +509,7 @@ export const footerNote =
   "Thock and the laptop are illustrations. The laptop screen, the film and the pictures of Thock are demos.";
 
 /**
- * "How I build a feature": one real feature, followed through four layers.
+ * "How Adrian builds a feature": one real feature, followed through four layers.
  *
  * The feature is the enquiry list on Royal Crown Bearings
  * (royalcrownbearings.lk): a buyer adds the 6000-2RS bearing and later sends
@@ -579,7 +584,7 @@ export const chapters: ReadonlyArray<Chapter> = [
     label: "Design",
     title: "Design",
     summary:
-      "I start with the card a buyer reads. The part code comes first, then the dimensions, the stock status and one clear action.",
+      "Adrian starts with the card a buyer reads. The part code comes first, then the dimensions, the stock status and one clear action.",
     detail: {
       kind: "decision",
       heading: "The decision",
@@ -652,7 +657,7 @@ export const chapters: ReadonlyArray<Chapter> = [
 /** The walkthrough's own heading and introduction, shown until the first chapter starts.
     Narrow columns (phones, tablets) get the short intro. */
 export const walkthrough = {
-  title: "How I build a feature",
+  title: "How Adrian builds a feature",
   intro: `Follow one real feature from ${feature.project}. A buyer adds the ${feature.product.code} bearing to an enquiry list. Scroll through its four layers, or pick one.`,
   introShort: `Follow one real feature from start to finish. A buyer adds the ${feature.product.code} bearing to the enquiry list on ${feature.project}.`,
   /** Heading of the list of chapters shown before the first one starts (each line is that chapter's `card`). */

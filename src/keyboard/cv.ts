@@ -1,7 +1,8 @@
 import { caseStudies, contact, education, experience, profile, type Role } from "../content";
 
-/* The CV line by line, as it is printed in public/cv.pdf: what the keyboard page shows. The main page
-   tells the same facts in the first person (src/content.ts). Names, dates, keywords and contact details
+/* The CV line by line, as it is printed in public/cv.pdf: what the keyboard page shows. The one line and
+   the keywords about AI tools are left out, because the site never mentions AI (docs/content.md). The main
+   page tells the same facts in its own words (src/content.ts). Names, dates, keywords and contact details
    come from there, so they are typed once; the sentences below are the CV's own. When the CV changes,
    change both files. */
 
@@ -94,7 +95,6 @@ export const cvProjects: ReadonlyArray<CvProject> = [
       "Designed and provisioned Azure App Service and SQL Server infrastructure to support backend hosting and data storage.",
       "Integrated SAP ERP SOAP services for pricing, inventory, and order processing, alongside external REST APIs for product data synchronization.",
       "Implemented background processing jobs to automate synchronization and maintain data consistency across integrated systems.",
-      "Used Claude Code and Codex to support development, debugging, and code review.",
     ],
     keywords: caseStudies["herth-buss"].keywords,
   },
@@ -147,8 +147,8 @@ export const focus: ReadonlyArray<{ title: string; project: string; point: numbe
   { title: "Backend development", project: "brainsafe", point: 1 },
 ];
 
-/** The projects' own keyword lists, sorted into groups: nothing added, nothing left out. An entry can
-    name other keywords that count as the same skill. */
+/** The projects' keyword lists in content.ts, sorted into groups: nothing added, nothing left out. An entry
+    can name other keywords that count as the same skill. */
 export const skillGroups: ReadonlyArray<{ name: string; skills: ReadonlyArray<readonly [string, ...string[]]> }> = [
   { name: "Languages and frameworks", skills: [["C#"], [".NET", ".NET 8"], ["ASP.NET Core"], ["Minimal API"], ["React"], ["Next.js"]] },
   { name: "Cloud and data", skills: [["Azure"], ["Azure App Service"], ["Azure Functions"], ["SQL Server"]] },
@@ -158,7 +158,6 @@ export const skillGroups: ReadonlyArray<{ name: string; skills: ReadonlyArray<re
     name: "Architecture and delivery",
     skills: [["Modular monolith"], ["SSR"], ["CI/CD"], ["Git"], ["Performance optimization"], ["Production systems"], ["Business workflows"], ["Agile development"]],
   },
-  { name: "AI-assisted development", skills: [["AI-assisted development"], ["Claude Code"], ["Codex"]] },
 ];
 
 /** The projects that name a skill, in the CV's order. */

@@ -15,7 +15,7 @@ data. The artifact is unchanged, and nothing is loaded from it. Why it is done t
 | `src/app/keyboard/page.tsx` | the route: its two fonts, metadata, structured data |
 | `src/app/keyboard/keyboard.css` | every style of the page. All of it is inside `.kb` and every class starts with `kb-`, because Next.js leaves the stylesheet in the document when the visitor goes back |
 | `src/keyboard/sections.ts` | the seven sections: key, name, colour, address |
-| `src/keyboard/cv.ts` | the CV line by line. What the main page also says (name, dates, contact, keywords) comes from `src/content.ts` |
+| `src/keyboard/cv.ts` | the CV line by line, without its line about AI tools. What the main page also says (name, dates, contact, keywords) comes from `src/content.ts` |
 | `src/keyboard/words.ts` | every other word: buttons, hints, controls, the address |
 | `src/keyboard/session.ts` | what the visitor is doing: `view` (mode, open section, hint, sound…) and the functions that change it, the history included |
 | `src/keyboard/ui/` | React: `keyboard-page.tsx` (the root), `panel.tsx` (an open section), `pages.tsx` (the seven of them), `years-chart.tsx`, `bits.tsx` |
@@ -82,7 +82,8 @@ example.
 
 **The CV has changed.** Replace `public/cv.pdf`, then `src/content.ts` (as before) and `src/keyboard/cv.ts`:
 `roles`, `degree`, `cvProjects`, `focus`, and `skillGroups`, where every keyword of the three projects has one
-place. Keep the CV's own sentences here, with its punctuation adapted to the site's rules (`docs/content.md`).
+place. Keep the CV's own sentences here, with its punctuation adapted to the site's rules (`docs/content.md`),
+and leave out whatever it says about AI tools.
 The years chart, the skill letters and "Copy the CV as text" follow by themselves. Then `npm run copy`.
 
 **Another section.** A line in `sections.ts` with a free letter key, a colour in `design/tokens.json`

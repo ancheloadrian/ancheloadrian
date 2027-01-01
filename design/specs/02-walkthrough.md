@@ -1,4 +1,4 @@
-# 02 · Walkthrough ("How I build a feature")
+# 02 · Walkthrough ("How Adrian builds a feature")
 
 Frames: [greet](../frames/desktop-03-workspace-greet.png) · [Design](../frames/desktop-04-chapter-design.png) ·
 [Frontend](../frames/desktop-05-chapter-frontend.png) · [Backend](../frames/desktop-06-chapter-backend.png) ·
@@ -33,7 +33,8 @@ place a chapter will be, and no tab is selected:
 - **Copy column** (max 560 px). Its sizes follow the screen's **height** as well
   as its width, so everything fits a 600 px-tall laptop window. Gap between
   blocks: clamp(10px, 1.9vh, 16px).
-  - Title "How I build a feature": `.display`, clamp(28px, min(3.6vw, 6.2vh), 56px).
+  - Title "How Adrian builds a feature": `.display`, clamp(28px, min(3.6vw, 6.2vh), 56px), on two
+    balanced lines ("How Adrian / builds a feature") at every size.
   - Tabs: one per chapter, 40 px tall pills; selected = lime (`aria-selected`).
     At ≤ 1240 px wide they become four equal columns with short labels.
   - **Chapter cell**: the intro and the four chapters are stacked in one grid
@@ -97,7 +98,7 @@ you, cheers and hops.
   radius 26; the copy below has a fixed height, so the panel never changes size. What a very
   tall screen leaves over is shared above and below.
 - The section title is out of sight (still there for screen readers); the intro shows
-  the same words.
+  the same words, at min(25px, 6.3vw) on phones, so that they stay on one line down to 320 px.
 - Tabs: four equal columns, 36 px, 13.5 px, short labels. Chapter title 25 px,
   summary 15 px, steps clamp(10.5px, 3.15vw, 12px). No detail card. 8 px between title and
   summary, 14 px from the summary to the steps bar. A step's name is always one line: on narrow

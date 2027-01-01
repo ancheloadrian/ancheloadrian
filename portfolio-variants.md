@@ -151,5 +151,6 @@ Adrian asked what the ring on the landing was for and whether something else wou
 - The CV has no certifications, awards, or links other than LinkedIn, so none are shown. Variants 3 and 4 also link royalcrownbearings.lk, which comes from that project, not the CV.
 - The CV's header line says "Software Engineer" while its summary and current role say "Senior Software Engineer". Variants 1, 2 and 5 use Senior everywhere except the Resume sheet, which mirrors the CV. Variants 3 and 4 use Senior.
 - Skills are the three projects' keyword lists and nothing else, except for a Video group in variant 4.
-- Adrian does video editing and video generation (he said so on 31 December 2026; "generation" is read as making shots with AI). It is not on the CV. Only variant 4 mentions it so far, and no tools, clients or clips are named until he gives them.
+- Adrian edits and makes video and images, makes 3D models and builds 3D websites (he said so on 31 December 2026). None of it is on the CV. Only variant 4 mentions it so far, and no tools, clients or clips are named until he gives them.
+- Since 1 January 2027, three rules from Adrian for everything a visitor reads: speak about him in the third person, never in the first (beside Thock, "I" would be Thock); never mention AI, the CV's line about AI tools included; and put the software first, because 3D, video and images are his second priority. Variant 4 follows them since 1.5.0 (docs/content.md in its repository); the other variants don't yet.
 - Contact details shown: email, phone, LinkedIn, and Colombo, Sri Lanka.
