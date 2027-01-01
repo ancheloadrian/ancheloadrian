@@ -5,12 +5,17 @@ on "HI, I'M / ADRIAN!", jumps down to a 3D MacBook as you scroll, and keeps it
 company through a walkthrough of one real feature. Then selected work, visuals (video, images
 and 3D), about, experience and contact.
 
+And there is a second world: hit Thock five times and he falls, out of the page and onto a giant isometric
+keyboard (`/keyboard`), where he walks over the keys and slams through the coloured ones to open the parts of the CV.
+
 ![Landing](design/frames/desktop-01-landing.png)
+
+![The keyboard page](design/frames/desktop-20-keyboard-play.png)
 
 ## Run it
 
 ```bash
-git init && git add -A && git commit -m "Start from 1.3.0"   # the Claude Code hooks compare against git
+git init && git add -A && git commit -m "Start from 1.4.0"   # the Claude Code hooks compare against git
 npm install
 npx playwright install chromium     # once, for the poster and design-frame scripts
 npm run dev                         # http://localhost:3000
@@ -34,7 +39,7 @@ Tailwind 4 and TypeScript; fonts are self-hosted, so builds need no network.
 ## What's where
 
 - `src/`: the site (`app/` routes, `ui/` components, `scene/` three.js, `screens/`
-  the laptop's screen, `content.ts` every word on the page).
+  the laptop's screen, `content.ts` every word on the main page, `keyboard/` the keyboard page).
 - `design/`: the design: tokens (source of truth), specs, reference frames,
   Thock's character bible. Start at [design/README.md](design/README.md).
 - `docs/`: [version log](docs/VERSIONS.md), architecture, content rules, testing,

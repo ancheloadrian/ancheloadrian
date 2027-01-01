@@ -1,12 +1,16 @@
 #!/usr/bin/env node
 // npm run copy — reads every word a visitor, a screen reader or a search engine gets from the
-// running site (text, alt texts, labels, meta tags, structured data, on the home page and on every
-// case study's page) and checks it against the punctuation rules in docs/content.md, then the
-// basics of SEO, page by page.
+// running site (text, alt texts, labels, meta tags, structured data, on the home page, on every case
+// study's page and on the keyboard page with its seven sections) and checks it against the punctuation
+// rules in docs/content.md, then the basics of SEO, page by page. What the keyboard page only says
+// during a game is read from src/keyboard/words.ts.
 //   node scripts/copy-check.mjs          problems only
 //   node scripts/copy-check.mjs --all    every string as well, to proofread in one go
 // Needs a server (npm run dev, or npm run build && npm start). Exits 1 if anything is wrong.
-import { baseUrl, ensureServer, launch } from "./lib/browser.mjs";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import ts from "typescript";
+import { ROOT, baseUrl, ensureServer, launch } from "./lib/browser.mjs";
 
 /** What the copy never uses. Code is the exception: it sits in <pre> or <code>. */
 const RULES = [
@@ -86,7 +90,26 @@ const home = await visit("/");
 const cases = await page.evaluate(() => [...new Set([...document.querySelectorAll('a[href^="/work/"]')].map((a) => a.getAttribute("href")))]);
 const pages = [home];
 for (const path of cases) pages.push(await visit(path));
+
+// the keyboard page: a menu here, because this browser has no WebGL, and each section at its own address
+const game = "/keyboard", names = (list) => list.map(([at, ...rest]) => [`${game} ${at}`, ...rest]);
+pages.push(await visit(game));
+const sections = await page.evaluate(() => document.querySelectorAll(".kb-dock button").length);
+for (let i = 0; i < sections; i++) {
+  await page.locator(".kb-dock button").nth(i).click();
+  await page.locator(".kb-panel h1").waitFor();
+  await page.waitForTimeout(300);
+  add(names(await read()));
+  await page.keyboard.press("Escape");
+  await page.locator(".kb-panel").waitFor({ state: "detached" });
+}
+if (sections !== 7) problems.push(`${game} has ${sections} sections to open, it should have 7`);
 await browser.close();
+(function words(node) {
+  const text = ts.isStringLiteralLike(node) || ts.isTemplateHead(node) || ts.isTemplateMiddleOrTemplateTail(node) ? node.text : "";
+  if (text.trim() && !ts.isImportDeclaration(node.parent)) add([["words.ts", "in the code", text]]);
+  ts.forEachChild(node, words);
+})(ts.createSourceFile("words.ts", readFileSync(join(ROOT, "src", "keyboard", "words.ts"), "utf8"), ts.ScriptTarget.Latest, true));
 
 for (const key of ["title", "description"]) if (new Set(pages.map((p) => p[key])).size < pages.length) problems.push(`two pages share a ${key}`);
 const files = {};

@@ -1,0 +1,606 @@
+/* The keyboard page (/keyboard). It looks like itself and not like the main page: a white keyboard on a
+   blueprint. Everything is inside .kb, and every class starts with kb-, because Next.js keeps this
+   stylesheet loaded when the visitor goes back to the main page.
+   PLAN    one blueprint-blue desk mat fills the screen and the keyboard sits on it; the interface keeps to
+           the corners. Each section opens as a sheet of drafting paper in its key's colour.
+   COLOUR  design/tokens.json → color.keyboard. Colour on the board always means a section. Red is the one action.
+   TYPE    M PLUS Rounded 1c for keycaps, titles and buttons; IBM Plex Sans for reading.
+   The attributes on .kb say what is going on: data-mode, data-scene3d, data-touch, data-night, data-help,
+   data-finish, data-falling (src/keyboard/ui/keyboard-page.tsx). */
+
+/* nothing on the page itself scrolls: no rubber band, no pull to refresh, no zoom on a double tap */
+html[data-page="keyboard"] { overflow: hidden; overscroll-behavior: none; touch-action: manipulation; background: var(--kb-mat); }
+
+.kb {
+  /* the parts of a phone's screen that a notch, a rounded corner or the home bar can cover */
+  --sat: env(safe-area-inset-top, 0px); --sar: env(safe-area-inset-right, 0px); --sab: env(safe-area-inset-bottom, 0px); --sal: env(safe-area-inset-left, 0px);
+  --plate: rgba(16,28,60,0.66); /* the dark glass behind the pieces of the interface */
+  --cap-edge: rgba(19,29,56,0.2); /* the lower edge of anything that looks like a key */
+  position: fixed; inset: 0; overflow: hidden; color: #fff; font: 16px/1.5 var(--kb-text); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highlight-color: transparent;
+}
+/* Its background, the blueprint, is in globals.css: the curtain on the main page is the same, so that one
+   takes over from the other unseen. */
+.kb-stage { position: absolute; inset: 0; }
+/* the game's own chrome is not text to select or long-press; the sections stay selectable */
+.kb-stage, .kb-toast, .kb-bar { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.kb :focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.kb-panel :focus-visible { outline-color: var(--kb-ink); }
+.kb button { cursor: pointer; touch-action: manipulation; }
+.kb button:disabled { cursor: default; }
+.kb :is(p, li, dd, figcaption) { text-wrap: wrap; }
+
+.kb-board { position: absolute; inset: 0; touch-action: none; }
+.kb .kb-board:focus-visible { outline: none; } /* the whole screen: the key under Thock shows where he is */
+.kb-board canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity 0.35s; }
+.kb[data-scene3d="live"] .kb-board canvas { opacity: 1; }
+.kb[data-scene3d="none"] .kb-board { display: none; }
+.kb-vignette { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(120% 95% at 50% 45%, transparent 52%, rgba(7,12,32,0.5) 100%); }
+
+/* words for a keyboard and words for a finger; before any script has run, the kind of pointer decides */
+.kb .kb-for-touch { display: none; }
+.kb[data-touch="true"] .kb-for-touch { display: revert; }
+.kb[data-touch="true"] .kb-for-keys { display: none; }
+@media (pointer: coarse) {
+  .kb:not([data-touch]) .kb-for-touch { display: revert; }
+  .kb:not([data-touch]) .kb-for-keys { display: none; }
+}
+
+/* drawn as keys: in a sentence, and the small square one on a button */
+.kb kbd { display: inline-grid; place-items: center; min-width: 1.75em; height: 1.75em; padding: 0 0.42em; margin: 0 0.12em 0 0; border-radius: 0.42em; background: var(--kb-cap); color: var(--kb-ink); font: 800 0.8em/1 var(--kb-display); box-shadow: inset 0 -0.22em 0 var(--cap-edge); vertical-align: middle; white-space: nowrap; }
+.kb-k { display: grid; place-items: center; flex: none; width: 26px; height: 26px; padding-bottom: 2px; border-radius: 6px; background: var(--c, var(--accent)); color: var(--kb-ink); font: 800 13px/1 var(--kb-display); font-style: normal; box-shadow: inset 0 -3px 0 var(--cap-edge); }
+
+/* ---------------------------------------------------------------- the top of the screen */
+.kb-hud { position: absolute; inset: 0 0 auto; z-index: 10; display: grid; grid-template-columns: 1fr auto 1fr; align-items: start; gap: 10px; padding: calc(14px + var(--sat)) calc(16px + var(--sar)) 14px calc(16px + var(--sal)); pointer-events: none; transition: opacity 0.3s; }
+.kb-hud > * { pointer-events: auto; }
+.kb-left { justify-self: start; display: flex; gap: 8px; min-width: 0; }
+.kb-tool { flex: none; display: flex; align-items: center; justify-content: center; gap: 8px; width: 40px; height: 40px; border-radius: 11px; color: #fff; background: var(--plate); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); text-decoration: none; }
+.kb-tool[aria-pressed="false"] { color: rgba(255,255,255,0.72); }
+.kb-home span { display: none; white-space: nowrap; font-size: 14px; font-weight: 600; }
+.kb-who { display: flex; flex-direction: column; justify-content: center; gap: 2px; margin: 0; padding: 0 12px; min-height: 40px; border-radius: 11px; background: var(--plate); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); white-space: nowrap; }
+.kb-who strong { font: 800 15px/1.1 var(--kb-display); letter-spacing: 0.02em; }
+.kb-who span { font-size: 12.5px; line-height: 1.2; opacity: 0.84; }
+/* on the title shot the name is there in large letters, so its place goes to the words on the way back */
+.kb[data-mode="intro"] .kb-who { display: none; }
+.kb[data-mode="intro"] .kb-tool.kb-home { width: auto; padding: 0 14px 0 10px; }
+.kb[data-mode="intro"] .kb-home span { display: inline; }
+@media (min-width: 1240px) { .kb .kb-tool.kb-home { width: auto; padding: 0 14px 0 10px; } .kb-home span { display: inline; } }
+
+.kb-dock { justify-self: center; display: flex; gap: 7px; padding: 7px 8px 10px; border-radius: 14px; background: var(--plate); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.kb-dock button { position: relative; flex: none; display: grid; place-items: center; width: 34px; height: 34px; padding-bottom: 3px; border-radius: 8px; background: var(--c); color: var(--kb-ink); font: 800 15px/1 var(--kb-display); box-shadow: inset 0 -4px 0 var(--cap-edge); transition: transform 0.08s; }
+/* a bigger target than the keycap itself: the gaps and the dock's own padding belong to the nearest key */
+.kb-dock button::before { content: ""; position: absolute; inset: -7px -3px -10px; }
+.kb-dock button:active { transform: translateY(2px); box-shadow: inset 0 -1px 0 var(--cap-edge); }
+/* the dot under a key that has been opened */
+.kb-dock button::after { content: ""; position: absolute; left: 50%; bottom: -7px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: #fff; opacity: 0; transition: opacity 0.2s; }
+.kb-dock button[data-seen]::after { opacity: 0.95; }
+.kb-tip { position: absolute; top: calc(100% + 14px); left: 50%; transform: translateX(-50%); white-space: nowrap; padding: 5px 9px; border-radius: 7px; background: var(--kb-mat-deep); color: #fff; font: 500 12.5px/1.2 var(--kb-text); opacity: 0; pointer-events: none; transition: opacity 0.12s; }
+.kb-dock button:focus-visible .kb-tip { opacity: 1; }
+.kb-count { flex: none; align-self: center; margin-left: 3px; padding: 6px 8px 7px; border-radius: 8px; background: rgba(255,255,255,0.06); font: 800 12.5px/1 var(--kb-display); letter-spacing: 0.02em; }
+.kb-count[data-all] { background: var(--kb-skills); color: var(--kb-ink); }
+.kb-tools { justify-self: end; display: flex; gap: 7px; }
+@media (hover: hover) {
+  .kb-dock button:hover { transform: translateY(-2px); }
+  .kb-dock button:hover:active { transform: translateY(2px); }
+  .kb-dock button:hover .kb-tip { opacity: 1; }
+  .kb-tool:hover { background: rgba(16,28,60,0.9); }
+}
+/* after dark the plates would melt into the desk, so they get a hairline */
+.kb[data-night] :is(.kb-who, .kb-dock, .kb-tool) { box-shadow: 0 0 0 1px rgba(190,208,255,0.2); }
+/* fingers: bigger keys, and no live blur behind the plates, which costs a phone frames while the board moves */
+.kb[data-touch="true"] { --plate: rgba(16,28,60,0.8); }
+.kb[data-touch="true"] :is(.kb-who, .kb-dock, .kb-tool, .kb-hint) { -webkit-backdrop-filter: none; backdrop-filter: none; }
+.kb[data-touch="true"] .kb-dock button { width: 40px; height: 40px; border-radius: 9px; font-size: 16px; }
+.kb[data-touch="true"] .kb-tool { width: 44px; height: 44px; }
+.kb[data-touch="true"] .kb-who { min-height: 44px; }
+
+/* ---------------------------------------------------------------- over the board */
+/* the label over a section's key (src/keyboard/world/label.ts) */
+.kb-label { position: absolute; left: 0; top: 0; z-index: 5; pointer-events: none; display: flex; align-items: center; gap: 9px; padding: 6px 12px 6px 6px; border-radius: 11px; background: #fff; color: var(--kb-ink); box-shadow: 0 8px 22px rgba(7,12,32,0.38); opacity: 0; transition: opacity 0.16s; will-change: transform; }
+.kb-label[data-show] { opacity: 1; }
+/* --shift: how far it was pushed sideways to stay on the screen; the pointer stays over the key */
+.kb-label::after { content: ""; position: absolute; left: calc(50% - var(--shift, 0px)); bottom: -6px; width: 12px; height: 12px; margin-left: -6px; background: #fff; transform: rotate(45deg); border-radius: 2px; }
+.kb-label .kb-k { width: 30px; height: 30px; padding-bottom: 3px; border-radius: 7px; font-size: 15px; box-shadow: inset 0 -4px 0 var(--cap-edge); }
+.kb-label-words { display: flex; flex-direction: column; gap: 2px; font: 500 12px/1.2 var(--kb-text); color: var(--kb-ink-soft); white-space: nowrap; }
+.kb-label-words :first-child { font: 800 14.5px/1.1 var(--kb-display); color: var(--kb-ink); }
+.kb-label-words :empty { display: none; }
+
+/* width: max-content matters: a box hung from left: 50% is otherwise squeezed into the right half of the screen */
+.kb-hint { position: absolute; left: 50%; bottom: calc(26px + var(--sab)); z-index: 10; transform: translate(-50%, 10px); width: max-content; max-width: min(calc(100vw - 28px), 600px); padding: 11px 16px; border-radius: 13px; background: rgba(16,28,60,0.82); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); font-size: 15px; text-align: center; text-wrap: balance; opacity: 0; transition: opacity 0.25s, transform 0.25s; pointer-events: none; }
+.kb-hint[data-show] { opacity: 1; transform: translate(-50%, 0); }
+.kb-ok { display: inline-grid; place-items: center; width: 1.5em; height: 1.5em; margin-right: 0.4em; border-radius: 50%; background: var(--kb-skills); color: var(--kb-ink); font-weight: 700; font-size: 0.85em; vertical-align: middle; }
+.kb[data-touch="true"] .kb-hint { bottom: calc(178px + var(--sab)); background: rgba(16,28,60,0.9); }
+
+/* ---------------------------------------------------------------- title card, and the controls */
+/* The board runs from corner to corner, so the name takes the empty top left and the card the empty bottom right. */
+.kb-intro { position: absolute; inset: 0; z-index: 20; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity 0.3s, visibility 0s 0.3s; }
+.kb-intro[data-open] { opacity: 1; visibility: visible; transition: opacity 0.3s; }
+.kb-intro[data-open] > * { pointer-events: auto; }
+.kb-name { position: absolute; left: calc(clamp(16px, 3.4vw, 48px) + var(--sal)); top: calc(84px + var(--sat)); max-width: min(440px, 42vw); text-shadow: 0 2px 16px rgba(7,12,32,0.6); }
+.kb-h1 { margin: 0 0 8px; font: 900 clamp(34px, 5vw, 56px)/1 var(--kb-display); letter-spacing: 0.005em; }
+.kb-role { margin: 0 0 14px; font-weight: 500; }
+.kb-pitch { margin: 0; max-width: 38ch; }
+.kb .kb-pitch { text-wrap: pretty; }
+.kb-card { position: absolute; right: calc(clamp(16px, 3.4vw, 48px) + var(--sar)); bottom: calc(clamp(16px, 5vh, 44px) + var(--sab)); width: min(410px, calc(100vw - 32px)); padding: 22px 22px 18px; border-radius: 20px; background: rgba(13,23,52,0.86); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: 0 22px 60px rgba(4,8,24,0.5); }
+.kb-card h2 { margin: 0 0 8px; font: 800 22px/1.1 var(--kb-display); }
+.kb-card > p { margin: 0 0 16px; font-size: 14.5px; line-height: 1.5; }
+.kb-controls { display: grid; grid-template-columns: auto 1fr; gap: 9px 16px; margin: 0 0 20px; font-size: 14.5px; align-items: center; }
+.kb[data-touch="true"] .kb-controls.kb-for-touch { display: grid; }
+@media (pointer: coarse) { .kb:not([data-touch]) .kb-controls.kb-for-touch { display: grid; } }
+.kb-controls > div { display: contents; }
+.kb-controls dt { font-weight: 600; opacity: 0.8; }
+.kb-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; }
+.kb-start { padding: 13px 22px 15px; border-radius: 13px; background: var(--signal); color: var(--kb-ink); font: 800 17px/1 var(--kb-display); box-shadow: inset 0 -5px 0 rgba(19,29,56,0.24); transition: transform 0.08s, background-color 0.3s; }
+.kb-start:disabled { background: #8ea0cf; }
+.kb-start:enabled:active { transform: translateY(2px); box-shadow: inset 0 -2px 0 rgba(19,29,56,0.24); }
+.kb-quiet { padding: 8px 2px; color: #fff; font-size: 14.5px; text-decoration: underline; text-underline-offset: 3px; opacity: 0.9; }
+@media (hover: hover) {
+  .kb-start:enabled:hover { transform: translateY(-1px); }
+  .kb-start:enabled:hover:active { transform: translateY(2px); }
+  .kb-quiet:hover { opacity: 1; }
+}
+.kb[data-touch="true"] .kb-quiet { padding: 12px 4px; }
+/* without the 3D board the card is the menu: a button for each section */
+.kb-menu { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.kb .kb-menu .kb-go { width: 100%; border-color: transparent; text-align: left; }
+
+/* ---------------------------------------------------------------- touch controls */
+.kb-touch { display: none; position: absolute; inset: auto 0 0; height: 0; z-index: 12; transition: opacity 0.3s; }
+.kb[data-touch="true"] .kb-touch { display: block; }
+.kb[data-mode="intro"] .kb-touch { opacity: 0; pointer-events: none; }
+/* while the controls card is up, nothing shows through it or peeks round it */
+.kb[data-help] :is(.kb-touch, .kb-hint, .kb-label) { opacity: 0; pointer-events: none; }
+.kb[data-scene3d="none"] :is(.kb-touch, .kb-tool-help) { display: none; }
+.kb-pad { position: absolute; left: calc(18px + var(--sal)); bottom: calc(24px + var(--sab)); width: 132px; height: 132px; border-radius: 50%; background: rgba(16,28,60,0.5); border: 2px solid rgba(255,255,255,0.3); touch-action: none; transition: transform 0.18s ease-out, background 0.15s; }
+/* while a thumb is steering the pad sits under it, wherever on the left side it came down */
+.kb-pad[data-live] { transition: background 0.15s; background: rgba(16,28,60,0.66); border-color: rgba(255,255,255,0.5); }
+.kb-pad [data-axis] { position: absolute; left: 50%; top: 50%; width: 104px; height: 2px; margin: -1px 0 0 -52px; border-radius: 2px; background: rgba(255,255,255,0.22); }
+.kb-knob { position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; background: var(--kb-cap); box-shadow: inset 0 -6px 0 rgba(19,29,56,0.22), 0 4px 12px rgba(7,12,32,0.4); }
+.kb .kb-touch button { position: absolute; border-radius: 50%; color: var(--kb-ink); font: 800 15px/1 var(--kb-display); touch-action: none; box-shadow: inset 0 -6px 0 rgba(19,29,56,0.22), 0 4px 12px rgba(7,12,32,0.4); }
+.kb .kb-touch button[data-down] { transform: translateY(3px); box-shadow: inset 0 -2px 0 rgba(19,29,56,0.22); }
+.kb-jump { right: calc(18px + var(--sar)); bottom: calc(26px + var(--sab)); width: 88px; height: 88px; background: var(--kb-cap); }
+.kb-slam { right: calc(112px + var(--sar)); bottom: calc(92px + var(--sab)); width: 72px; height: 72px; background: var(--signal); transition: box-shadow 0.12s; }
+/* hot: Thock is over a coloured key, so a slam opens a section now. The ring says "this one". */
+.kb .kb-touch .kb-slam[data-armed] { box-shadow: inset 0 -6px 0 rgba(19,29,56,0.22), 0 4px 12px rgba(7,12,32,0.4), 0 0 0 3px rgba(255,255,255,0.9); } /* he is in the air: it works now */
+.kb-slam[data-hot]::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; border: 3px solid #fff; opacity: 0; pointer-events: none; animation: kb-ring 1.15s ease-out infinite; }
+@keyframes kb-ring { 0% { opacity: 0.85; transform: scale(0.9); } 100% { opacity: 0; transform: scale(1.28); } }
+
+/* ---------------------------------------------------------------- an open section */
+.kb-panel { position: absolute; inset: 0; z-index: 30; display: flex; flex-direction: column; background: var(--kb-paper); color: var(--kb-ink); }
+.kb-cover { position: absolute; inset: 0; z-index: 5; background: var(--accent); pointer-events: none; transition: opacity 0.3s ease; }
+.kb-panel[data-shown] .kb-cover { opacity: 0; }
+.kb-bar { position: relative; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; background: var(--accent); padding: calc(10px + var(--sat)) calc(clamp(12px, 3vw, 28px) + var(--sar)) 10px calc(clamp(12px, 3vw, 28px) + var(--sal)); }
+.kb-bar-key { display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding-bottom: 4px; border-radius: 10px; background: var(--kb-paper); font: 900 23px/1 var(--kb-display); box-shadow: inset 0 -5px 0 rgba(19,29,56,0.16); }
+.kb-bar h1 { margin: 0; min-width: 0; font: 800 clamp(19px, 2.6vw, 25px)/1.1 var(--kb-display); }
+.kb-tabs { display: flex; gap: 6px; margin-left: auto; }
+.kb-tabs button { position: relative; flex: none; width: 36px; height: 36px; padding-bottom: 2px; border-radius: 9px; background: rgba(255,255,255,0.5); font: 800 14.5px/1 var(--kb-display); }
+.kb-tabs button::before { content: ""; position: absolute; inset: -6px -3px; } /* the gaps between tabs count as tab */
+.kb-tabs button:active { background: #fff; }
+.kb .kb-tabs button[aria-current] { background: var(--kb-ink); color: #fff; }
+.kb-close { display: inline-flex; align-items: center; flex: none; gap: 8px; height: 40px; padding: 0 15px 0 8px; border-radius: 11px; background: var(--kb-ink); color: #fff; font: 600 14.5px/1 var(--kb-text); white-space: nowrap; }
+.kb-close kbd { margin: 0; font-size: 12px; }
+.kb-close svg, .kb-close-short { display: none; }
+@media (hover: hover) { .kb-tabs button:hover { background: #fff; } }
+/* a touch screen has no Esc key to show, and wants bigger tabs */
+.kb[data-touch="true"] .kb-close kbd { display: none; }
+.kb[data-touch="true"] .kb-close { height: 44px; padding: 0 16px; }
+.kb[data-touch="true"] .kb-tabs button { width: 40px; height: 40px; font-size: 15.5px; }
+/* wide windows: the title and the buttons sit over the page's own column, not out at the edges of the screen */
+@media (min-width: 1080px) { .kb-bar { --side: calc((100% - var(--scrollbar, 0px) - 920px) / 2); padding-left: var(--side); padding-right: calc(var(--side) + var(--scrollbar, 0px)); } }
+/* when the bar gets tight, the long way of saying it goes first */
+@media (max-width: 900px) { .kb-close-long { display: none; } .kb-close-short { display: inline; } }
+.kb-scroll { flex: 1; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; background: linear-gradient(rgba(42,70,130,0.07) 1px, transparent 1px) 0 0/32px 32px, linear-gradient(90deg, rgba(42,70,130,0.07) 1px, transparent 1px) 0 0/32px 32px, var(--kb-paper); }
+.kb .kb-scroll:focus-visible { outline: none; }
+
+/* --th: how tall Thock is when he is out of his picture */
+.kb-page { --th: 52px; position: relative; max-width: 1000px; margin: 0 auto; padding: clamp(24px, 5vw, 56px) calc(clamp(16px, 4vw, 40px) + var(--sar)) calc(96px + var(--sab)) calc(clamp(16px, 4vw, 40px) + var(--sal)); overflow-wrap: break-word; }
+.kb-page h2 { margin: 0 0 0.4em; font: 900 clamp(32px, 6vw, 58px)/1 var(--kb-display); text-wrap: balance; }
+.kb-page h3 { margin: 0 0 0.25em; font: 800 clamp(19px, 2.3vw, 23px)/1.2 var(--kb-display); text-wrap: balance; }
+.kb-page p { margin: 0 0 1em; max-width: 66ch; }
+.kb-page ul { margin: 0; padding-left: 1.15em; max-width: 68ch; list-style: disc; }
+.kb-page li { margin: 0.45em 0; }
+.kb-page li::marker { color: var(--kb-ink-soft); }
+.kb-page .kb-lede { font-size: clamp(18px, 2.2vw, 22px); line-height: 1.45; max-width: 34em; }
+.kb-page .kb-soft { color: var(--kb-ink-soft); }
+
+.kb-go { display: inline-flex; align-items: center; gap: 9px; padding: 8px 15px 8px 8px; border: 1.5px solid var(--kb-ink); border-radius: 11px; background: #fff; color: var(--kb-ink); font: 600 14.5px/1.2 var(--kb-text); }
+.kb-go-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+.kb-mini { display: inline-flex; align-items: center; padding: 8px 13px; border: 1.5px solid var(--kb-ink); border-radius: 9px; background: #fff; color: var(--kb-ink); font: 600 13.5px/1.2 var(--kb-text); text-decoration: none; white-space: nowrap; }
+.kb-minis { display: flex; flex-wrap: wrap; gap: 8px; }
+.kb-go:active, .kb-mini:active { background: var(--c, var(--accent)); }
+@media (hover: hover) { .kb-panel :is(.kb-go, .kb-mini):hover { background: var(--accent); } .kb-stage .kb-go:hover { background: var(--c); } }
+.kb .kb-mini[aria-pressed="true"] { background: var(--kb-ink); color: #fff; }
+/* finger-sized: the small buttons grow to a comfortable height */
+.kb[data-touch="true"] .kb-mini { padding: 13px 14px; font-size: 14px; }
+.kb[data-touch="true"] .kb-go { min-height: 46px; }
+
+/* ---- the scene at the head of each section: Thock, where he landed under that key */
+/* In the markup the picture comes first, so that on a phone it can float and let the text run round it; on a
+   wide page `order` puts it back on the right. */
+.kb-head { display: flex; align-items: center; justify-content: space-between; gap: clamp(14px, 4vw, 48px); margin-bottom: clamp(10px, 2vw, 20px); }
+.kb-head > :not(.kb-scene) { flex: 1 1 auto; min-width: 0; }
+.kb-head h2 { margin-bottom: 0.3em; }
+.kb-scene { position: relative; flex: 0 0 auto; order: 2; width: clamp(132px, 24vw, 270px); margin: 0; pointer-events: none; }
+.kb-scene img { display: block; width: 100%; height: auto; opacity: 0; filter: drop-shadow(0 12px 14px rgba(19,29,56,0.17)); }
+.kb-panel[data-shown] .kb-scene img { opacity: 1; animation: kb-land 0.62s cubic-bezier(0.3, 0.6, 0.35, 1); }
+/* the same pad while he is out (src/keyboard/companion.ts): it lies exactly under the first picture */
+.kb .kb-scene img.away { position: absolute; inset: 0; opacity: 1; visibility: hidden; animation: none; }
+.kb-scene[data-out] img { visibility: hidden; }
+.kb .kb-scene[data-out] img.away { visibility: visible; }
+.kb .kb-scene[data-been] img { animation: none; } /* the entrance plays once, not every time he comes home */
+.kb .kb-scene[data-back] img:not(.away) { animation: kb-plop 0.34s cubic-bezier(0.3, 0.6, 0.35, 1); }
+@keyframes kb-plop { 0% { transform: scale(1.03, 0.95); } 55% { transform: scale(0.99, 1.02); } 100% { transform: none; } }
+@keyframes kb-land { 0% { opacity: 0; transform: translateY(-70%) scale(0.94, 1.07); } 40% { opacity: 1; } 62% { transform: translateY(0) scale(1.05, 0.92); } 82% { transform: translateY(-3%) scale(0.985, 1.02); } 100% { opacity: 1; transform: none; } }
+
+/* Thock out of his picture. .kb-thk is a point at his feet; the drawing hangs above it. */
+.kb-ledge { position: absolute; width: 0; height: 0; pointer-events: none; }
+.kb-stand, .kb-thk, .kb-thk-body { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+.kb-thk { z-index: 3; pointer-events: none; }
+.kb-thk-body { transform-origin: 0 calc(var(--th) * -0.5); }
+/* one cell of the sheet: he fills .604 of its height, and his soles are at .9178 of it */
+.kb-thk-face { position: absolute; width: calc(var(--th) / 0.604); height: calc(var(--th) / 0.604); left: calc(var(--th) / -1.208); top: calc(var(--th) * -1.5195); background: url("/keyboard/thock.webp") 0 0/600% 300% no-repeat; pointer-events: auto; cursor: pointer; }
+.kb-thk[data-fly] .kb-thk-face { pointer-events: none; }
+.kb-thk-shade { position: absolute; left: calc(var(--th) * -0.34); top: -4px; width: calc(var(--th) * 0.68); height: 8px; border-radius: 50%; background: var(--cap-edge); transition: opacity 0.12s; }
+.kb-thk[data-fly] .kb-thk-shade { opacity: 0; transition: none; }
+.kb-thk[data-landed] .kb-thk-body { animation: kb-thk-land 0.3s cubic-bezier(0.3, 0.6, 0.35, 1); }
+.kb-thk[data-hop] .kb-thk-body { animation: kb-thk-hop 0.56s cubic-bezier(0.3, 0.5, 0.4, 1); }
+@keyframes kb-thk-land { 0% { transform: scale(1.1, 0.86); } 50% { transform: scale(0.97, 1.05); } 100% { transform: none; } }
+@keyframes kb-thk-hop { 0% { transform: scale(1.08, 0.88); } 22% { transform: translateY(-16px) scale(0.96, 1.06); } 48% { transform: scale(1.07, 0.92); } 70% { transform: translateY(-8px); } 100% { transform: none; } }
+.kb-thk-plane { position: fixed; left: -39px; top: -46px; width: 86px; height: 86px; z-index: 6; background: url("/keyboard/thock.webp") 0 0/600% 300% no-repeat; pointer-events: none; filter: drop-shadow(0 0 0.7px rgba(19,29,56,0.95)) drop-shadow(0 9px 8px rgba(19,29,56,0.24)); }
+
+/* ---- About */
+.kb-about h2 { margin-bottom: 0.32em; }
+.kb-about .kb-lede { margin-bottom: 0; }
+.kb-about .kb-go-row { margin-top: 24px; }
+.kb-about .kb-scene { width: clamp(220px, 34vw, 400px); }
+/* the title block in the corner of a technical drawing: one ruled box, one fact to a cell */
+.kb-plate { display: grid; grid-template-columns: 1.36fr 1.09fr 1fr 1.3fr; margin: clamp(24px, 4vw, 40px) 0 0; border: 2px solid var(--kb-ink); border-radius: 12px; background: #fff; }
+.kb-plate > div { padding: 14px 18px 17px; border-left: 1.5px solid var(--kb-ink); }
+.kb-plate > div:first-child { border-left: 0; }
+.kb-plate dt { margin-bottom: 7px; font: 700 13px/1.2 var(--kb-display); color: var(--kb-ink-soft); }
+.kb-plate b { display: block; font: 800 17px/1.25 var(--kb-display); text-wrap: balance; }
+.kb-plate dd > span { display: block; margin-top: 5px; font-size: 14.5px; line-height: 1.4; color: var(--kb-ink-soft); text-wrap: pretty; }
+@media (min-width: 701px) and (max-width: 990px) {
+  .kb-plate { grid-template-columns: 1fr 1fr; }
+  .kb-plate > div:nth-child(3) { border-left: 0; }
+  .kb-plate > div:nth-child(n + 3) { border-top: 1.5px solid var(--kb-ink); }
+}
+.kb-page .kb-focus-title { margin: clamp(34px, 5vw, 54px) 0 16px; }
+.kb-focus { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.kb-wide-key { display: flex; flex-direction: column; align-items: flex-start; gap: 9px; padding: 18px 18px 25px; border-radius: 16px; background: var(--accent); text-align: left; font: 400 15px/1.5 var(--kb-text); box-shadow: inset 0 -9px 0 rgba(19,29,56,0.17); transition: transform 0.09s, box-shadow 0.09s; }
+.kb-wide-key b { font: 800 19px/1.15 var(--kb-display); }
+.kb-wide-key em { display: inline-flex; align-items: center; gap: 8px; margin-top: auto; padding-top: 5px; font: 600 14px/1.2 var(--kb-text); font-style: normal; }
+.kb-wide-key .kb-k { width: 24px; height: 24px; background: var(--kb-projects); font-size: 12.5px; }
+@media (hover: hover) { .kb-wide-key:hover { transform: translateY(-2px); box-shadow: inset 0 -11px 0 rgba(19,29,56,0.17); } .kb-wide-key:hover em { text-decoration: underline; text-underline-offset: 3px; } }
+.kb .kb-wide-key:active { transform: translateY(5px); box-shadow: inset 0 -4px 0 rgba(19,29,56,0.17); }
+.kb-focus .kb-ledge { right: 64px; top: 0; }
+
+/* ---- Experience */
+.kb-page .kb-timeline { list-style: none; margin: 66px 0 0; padding: 0; max-width: none; }
+.kb-timeline > li { --gap: clamp(16px, 3vw, 34px); position: relative; display: grid; grid-template-columns: 8.6em 1fr; gap: 0 var(--gap); margin: 0; }
+.kb-timeline .kb-ledge { left: calc(8.6em + var(--gap) + 1.5px); top: 0; }
+.kb-when { padding-top: 1px; text-align: right; font: 800 15px/1.35 var(--kb-display); }
+.kb-what { position: relative; padding: 0 0 clamp(44px, 5vw, 56px) clamp(20px, 3vw, 34px); border-left: 3px solid var(--kb-ink); }
+.kb-timeline > li:last-child .kb-what { padding-bottom: 0; }
+.kb-what::before, .kb-when::before { position: absolute; left: -12.5px; top: 0; width: 22px; height: 22px; border-radius: 6px; background: var(--accent); border: 3px solid var(--kb-ink); }
+.kb-what::before { content: ""; }
+.kb-page .kb-org { margin: 0 0 10px; font-weight: 600; color: var(--kb-ink-soft); }
+.kb-what .kb-mini { margin-top: 14px; }
+
+/* ---- Projects */
+.kb-projects, .kb-resume { position: relative; }
+.kb-projects .kb-ledge, .kb-resume .kb-ledge { position: relative; display: block; width: auto; }
+.kb-projects .kb-stand { left: auto; right: 62px; }
+.kb-resume .kb-stand { left: auto; right: 64px; }
+/* the first of these sits right under the picture, so there he stands beside it instead */
+@media (min-width: 701px) { .kb-projects .kb-head + div .kb-stand, .kb-resume .kb-head + .kb-ledge .kb-stand { right: calc(clamp(132px, 24vw, 270px) + 30px); } }
+.kb-projects .kb-head { margin-bottom: 26px; }
+.kb-project { margin: 0 0 66px; border: 2px solid var(--kb-ink); border-radius: 16px; background: #fff; overflow: hidden; scroll-margin-top: calc(var(--th) + 8px); } /* room for Thock on the card you jump to */
+.kb-project > header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 18px; padding: 16px clamp(16px, 3vw, 26px) 14px; background: var(--accent); border-bottom: 2px solid var(--kb-ink); }
+.kb-page .kb-kind { margin: 0; font-weight: 600; }
+.kb-page .kb-during { margin: 0; font-size: 13.5px; font-weight: 500; }
+.kb-inner { padding: 16px clamp(16px, 3vw, 26px) 20px; }
+.kb-page .kb-words { display: flex; flex-wrap: wrap; gap: 6px; max-width: none; margin-top: 16px; padding: 14px 0 0; border-top: 1px dashed var(--kb-rule); list-style: none; }
+.kb-page .kb-words li { margin: 0; padding: 4px 10px; border: 1px solid var(--kb-rule); border-radius: 999px; background: var(--kb-paper); font-size: 13px; font-weight: 500; line-height: 1.3; }
+@media (min-width: 940px) {
+  .kb-inner { display: grid; grid-template-columns: minmax(0, 1fr) 258px; gap: 0 34px; }
+  .kb-page .kb-words { align-content: flex-start; margin: 6px 0 0; padding: 0 0 0 24px; border-top: 0; border-left: 1px dashed var(--kb-rule); }
+}
+
+/* ---- Skills */
+.kb-skills .kb-minis { margin: 0 0 24px; }
+.kb-letter { display: grid; place-items: center; flex: none; width: 19px; height: 19px; margin-right: 7px; padding-bottom: 1px; border-radius: 5px; background: var(--kb-ink); color: #fff; font: 800 11px/1 var(--kb-display); }
+.kb-mini[aria-pressed="true"] .kb-letter { background: #fff; color: var(--kb-ink); }
+.kb-skill-group { margin: 0 0 26px; }
+.kb-skill-group h3 { margin-bottom: 12px; }
+.kb-caps { display: flex; flex-wrap: wrap; gap: 11px; }
+.kb-cap { display: inline-flex; align-items: center; gap: 9px; padding: 11px 14px 16px; border-radius: 11px; background: #fff; font: 800 14.5px/1.1 var(--kb-display); box-shadow: inset 0 -6px 0 rgba(19,29,56,0.13), 0 0 0 1.5px var(--kb-ink); transition: transform 0.08s; }
+@media (hover: hover) { .kb-cap:hover { background: var(--accent); } }
+.kb-cap:active { background: var(--accent); }
+.kb-cap[aria-pressed="true"] { background: var(--accent); transform: translateY(3px); box-shadow: inset 0 -3px 0 rgba(19,29,56,0.13), 0 0 0 1.5px var(--kb-ink); }
+.kb-cap[data-dim] { opacity: 0.3; }
+/* H, V and B: the projects that name the skill */
+.kb-letters { display: inline-flex; gap: 3px; }
+.kb-letters i { display: grid; place-items: center; width: 17px; height: 17px; padding-bottom: 1px; border-radius: 5px; border: 1.5px solid rgba(19,29,56,0.22); color: rgba(19,29,56,0.36); font: 800 10px/1 var(--kb-display); font-style: normal; }
+.kb-letters i[data-on] { background: var(--kb-ink); border-color: var(--kb-ink); color: #fff; }
+.kb-page .kb-readout { position: sticky; bottom: 14px; z-index: 1; display: flex; align-items: center; margin: 8px 0 0; padding: 12px 92px 12px 16px; border: 2px solid var(--kb-ink); border-radius: 13px; background: #fff; max-width: none; min-height: 66px; box-shadow: 0 10px 30px rgba(19,29,56,0.14); }
+.kb-readout .kb-ledge { right: 44px; bottom: 5px; }
+
+/* ---- the years on the CV, on Experience and Education (src/keyboard/ui/years-chart.tsx) */
+.kb-years { margin: 4px 0 clamp(26px, 4.5vw, 44px); }
+.kb-yr { display: grid; grid-template-columns: 12.5em 1fr; gap: 0 16px; align-items: center; margin: 0 0 7px; }
+.kb-yr-axis { margin: 0; }
+.kb-yr-name { font: 700 14px/1.25 var(--kb-display); color: var(--kb-ink-soft); }
+.kb-yr[data-mark] .kb-yr-name { color: var(--kb-ink); }
+.kb-yr-track { container-type: inline-size; position: relative; display: block; height: 32px; border-radius: 7px; background: repeating-linear-gradient(90deg, var(--kb-rule) 0 1.5px, transparent 1.5px calc(100% / var(--n))), rgba(19,29,56,0.04); }
+.kb-yr-bar { position: absolute; top: 4px; bottom: 4px; left: var(--s); width: calc(var(--e) - var(--s)); min-width: 8px; border: 2px solid var(--kb-ink); border-radius: 6px; background: var(--c); }
+.kb-yr-bar[data-open] { border-right: 2px dashed var(--kb-ink); border-radius: 6px 0 0 6px; }
+.kb-yr-when { position: absolute; top: 50%; transform: translateY(-55%); font: 800 12.5px/1 var(--kb-display); white-space: nowrap; }
+.kb-yr-when.in { left: calc(var(--s) + 11px); }
+.kb-yr-when.early { left: calc(var(--e) + 9px); }
+.kb-yr-when.late { right: calc(100% - var(--s) + 9px); }
+@container (min-width: 470px) { .kb-yr-when.late.fits { right: auto; left: calc(var(--s) + 11px); } }
+.kb-yr-ticks { container-type: inline-size; position: relative; display: block; height: 22px; }
+.kb-yr-ticks span { position: absolute; top: 5px; transform: translateX(-50%); font: 600 12px/1 var(--kb-text); color: var(--kb-ink-soft); }
+.kb-yr-ticks span:first-child { transform: none; }
+.kb-yr-ticks .now { padding: 3px 7px 4px; margin-top: -3px; border-radius: 6px; background: var(--kb-ink); color: #fff; }
+/* on a narrow chart the year labels would run into each other, so every other one steps aside */
+@container (max-width: 340px) { .kb-yr-ticks .alt { display: none; } }
+@container (max-width: 450px) { [data-crowd] .kb-yr-ticks .alt { display: none; } }
+@container (max-width: 640px) { [data-crowd="many"] .kb-yr-ticks .alt { display: none; } }
+.kb-years figcaption { margin-top: 6px; font-size: 13px; color: var(--kb-ink-soft); }
+
+/* ---- Education */
+.kb-education .kb-cert { flex: 0 1 700px; }
+.kb-education .kb-scene { width: clamp(132px, 20vw, 226px); } /* leaves the card wide enough for the degree's name on two lines */
+.kb-cert { position: relative; max-width: 700px; margin: clamp(4px, 3vh, 36px) 0 0; padding: clamp(28px, 6vw, 56px); border: 2px solid var(--kb-ink); border-radius: 18px; background: #fff; }
+.kb-cert::before { content: ""; position: absolute; inset: 9px; border: 1.5px dashed var(--kb-rule); border-radius: 11px; pointer-events: none; }
+.kb-page .kb-school { margin: 0 0 18px; font: 800 16px/1.2 var(--kb-display); color: var(--kb-ink-soft); }
+.kb-cert h2 { margin-bottom: 0.45em; }
+.kb-page .kb-honours { display: inline-block; margin: 0 0 20px; padding: 9px 16px 11px; border-radius: 999px; background: var(--accent); font: 800 16px/1 var(--kb-display); }
+.kb-page .kb-span { margin: 0; font-weight: 600; }
+.kb-page .kb-chart-title { margin: clamp(30px, 5vw, 46px) 0 14px; }
+
+/* ---- Resume: the CV as it is printed */
+.kb-resume .kb-scene { width: clamp(120px, 19vw, 205px); }
+.kb-cv-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 24px; }
+.kb-solid { display: inline-block; padding: 12px 18px 14px; border-radius: 12px; background: var(--kb-ink); color: #fff; font: 800 15px/1.15 var(--kb-display); text-decoration: none; box-shadow: inset 0 -4px 0 rgba(255,255,255,0.14); }
+.kb-solid:active { background: #22305a; }
+@media (hover: hover) { .kb-solid:hover { background: #22305a; } }
+.kb[data-touch="true"] .kb-solid { padding: 14px 20px 16px; }
+.kb-sheet { padding: clamp(22px, 7vw, 84px); border-radius: 4px; background: #fff; color: #14171f; box-shadow: 0 1px 0 var(--kb-rule), 0 18px 50px rgba(19,29,56,0.16); font-size: 14.5px; line-height: 1.5; }
+.kb-sheet-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 28px; padding-bottom: 20px; border-bottom: 2px solid #14171f; }
+.kb-page .kb-sheet h2 { margin: 0 0 8px; font: 700 clamp(22px, 4.4vw, 32px)/1.1 var(--kb-text); letter-spacing: 0.2em; text-transform: uppercase; }
+.kb-page .kb-sheet-head p { margin: 0; font-size: 13.5px; letter-spacing: 0.2em; text-transform: uppercase; }
+.kb-sheet-head dl { font-size: 13.5px; line-height: 1.55; }
+.kb-sheet-head dl > div { display: grid; grid-template-columns: 5em 1fr; }
+.kb-sheet-head dt { color: var(--kb-ink-soft); }
+.kb-page .kb-sheet h3 { margin: 22px 0 12px; font: 500 13.5px/1.2 var(--kb-text); letter-spacing: 0.2em; text-transform: uppercase; }
+.kb-sheet h4 { margin: 16px 0 0; font: 600 14.5px/1.4 var(--kb-text); }
+.kb-page .kb-sheet p { margin: 0 0 8px; max-width: none; }
+.kb-page .kb-sheet h4 + p { margin-bottom: 6px; }
+.kb-page .kb-sheet ul { max-width: none; margin: 0 0 6px; }
+.kb-page .kb-sheet li { margin: 0.2em 0; }
+.kb-sheet b { font-weight: 600; }
+.kb-sheet hr { margin: 22px 0 0; border: 0; border-top: 2px solid #14171f; }
+
+/* ---- Contact */
+.kb-reach { margin: 18px 0 0; border-top: 2.5px solid var(--kb-ink); }
+.kb-reach > div { display: grid; grid-template-columns: 6.2em minmax(0, 1fr) auto; gap: 8px 16px; align-items: center; padding: 17px 0; border-bottom: 1px solid var(--kb-rule); }
+.kb-reach dt { font: 700 14px/1.3 var(--kb-display); color: var(--kb-ink-soft); }
+.kb-reach dd { font-size: clamp(17px, 2.5vw, 22px); font-weight: 500; overflow-wrap: anywhere; }
+.kb-reach dd > a:not(.kb-mini) { display: inline-block; padding: 8px 0; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+.kb-acts { display: flex; gap: 8px; }
+
+/* ---- the foot of every section */
+.kb-pager { position: relative; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-top: 72px; padding-top: 20px; border-top: 2.5px solid var(--kb-ink); }
+.kb-pager .kb-ledge { right: 58px; top: -2.5px; }
+
+/* ---------------------------------------------------------------- toast, and the card when all seven are open */
+.kb-toast { position: absolute; left: 50%; bottom: calc(24px + var(--sab)); z-index: 40; transform: translate(-50%, 16px); width: max-content; max-width: calc(100vw - 28px); padding: 10px 15px; border-radius: 11px; background: var(--kb-ink); color: #fff; font-size: 14.5px; text-align: center; opacity: 0; transition: opacity 0.2s, transform 0.2s; pointer-events: none; }
+.kb-toast[data-show] { opacity: 1; transform: translate(-50%, 0); }
+.kb[data-touch="true"]:not([data-mode="section"]) .kb-toast { bottom: calc(190px + var(--sab)); }
+.kb-finish { --fx: -50%; position: absolute; left: 50%; bottom: calc(26px + var(--sab)); z-index: 15; width: min(calc(100vw - 24px), 430px); padding: 15px 16px 16px 18px; border-radius: 16px; background: var(--kb-mat-deep); box-shadow: 0 18px 44px rgba(4,8,24,0.5); transform: translate(var(--fx), 0); animation: kb-pop 0.35s cubic-bezier(0.2, 1.4, 0.4, 1); }
+@keyframes kb-pop { from { opacity: 0; transform: translate(var(--fx), 18px) scale(0.96); } }
+.kb-finish p { margin: 0 0 12px; padding-right: 34px; font-size: 15.5px; line-height: 1.4; }
+.kb .kb-finish p { text-wrap: balance; }
+.kb-finish strong { font: 800 16px/1.3 var(--kb-display); }
+.kb-finish > div { display: flex; flex-wrap: wrap; gap: 8px; }
+.kb .kb-finish .kb-go { border-color: transparent; }
+.kb-finish-x { position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 9px; background: rgba(255,255,255,0.1); color: #fff; }
+.kb-finish-x:active { background: rgba(255,255,255,0.2); }
+@media (hover: hover) { .kb-finish-x:hover { background: rgba(255,255,255,0.2); } }
+/* with thumbs on the controls along the bottom, the card goes under the top bar instead */
+.kb[data-touch="true"] .kb-finish { bottom: auto; top: calc(84px + var(--sat)); }
+.kb[data-touch="true"] .kb-finish-x { top: 6px; right: 6px; width: 44px; height: 44px; }
+
+/* ---------------------------------------------------------------- Thock on his way down from the main page */
+/* the words wait until he has landed */
+.kb[data-falling] :is(.kb-hud, .kb-intro, .kb-touch) { opacity: 0; visibility: hidden; }
+.kb-hud, .kb-touch { visibility: visible; }
+
+/* =====================================================================
+   SMALLER SCREENS. Three separate questions, three separate blocks:
+   1. narrow and tall: a phone held upright, how the game's chrome is laid out
+   2. short: a phone on its side, the same chrome squeezed the other way
+   3. narrow, any height: how the sections themselves reflow
+   ===================================================================== */
+
+/* ---------- 0. just wider than a phone (a small tablet upright, a narrow window): the top row is tight */
+@media (min-width: 701px) and (max-width: 900px) { .kb-who { display: none; } }
+@media (min-width: 701px) and (max-width: 820px) { .kb[data-touch="true"] .kb-dock button { width: 36px; height: 38px; } }
+
+/* ---------- 1. a phone held upright */
+@media (max-width: 700px) and (min-height: 521px) {
+  .kb-hud { grid-template-columns: minmax(0, 1fr) auto; gap: 8px 10px; padding: calc(10px + var(--sat)) calc(10px + var(--sar)) 10px calc(10px + var(--sal)); }
+  .kb-who { min-width: 0; padding: 0 11px; }
+  .kb-who strong { font-size: 14px; }
+  .kb-tools { grid-column: 2; gap: 6px; }
+  /* the dock takes the full second row and its keys share the width, so it fits a 320px screen and fills a 430px one */
+  .kb-dock { grid-column: 1 / -1; grid-row: 2; justify-self: stretch; justify-content: center; gap: 6px; }
+  .kb .kb-dock button { flex: 1 1 0; width: auto; min-width: 0; max-width: 46px; height: 42px; }
+  /* on the title shot only the way back stays */
+  .kb[data-mode="intro"] :is(.kb-dock, .kb-tools) { opacity: 0; visibility: hidden; }
+  .kb[data-help] .kb-hud { opacity: 0; visibility: hidden; }
+  /* the three touch controls are taught by the hints once the game starts; here they would only push the keyboard off the screen */
+  .kb .kb-intro[data-as="title"] .kb-controls { display: none; }
+
+  /* a section's bar: key, title and Close on one row, the seven tabs across the next */
+  .kb-bar { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px 12px; }
+  .kb-tabs { grid-column: 1 / -1; grid-row: 2; margin: 0; justify-content: space-between; }
+  .kb .kb-tabs button { flex: 1 1 0; width: auto; min-width: 0; max-width: 60px; height: 40px; }
+  .kb .kb-close { grid-column: 3; grid-row: 1; padding: 0 15px; }
+  .kb-close kbd { display: none; }
+  .kb[data-touch="true"] .kb-finish { top: calc(131px + var(--sat)); }
+}
+@media (max-width: 400px) { .kb-who span { display: none; } }
+
+/* ---------- 1b. the title card as a sheet along the bottom: any screen held upright, phone or tablet.
+   The keyboard keeps the top of the screen; the name, the pitch and the two buttons share one card under it. */
+@media (max-width: 700px) and (min-height: 521px), (min-width: 701px) and (max-aspect-ratio: 4/5) {
+  .kb-intro { inset: auto calc(10px + var(--sar)) calc(10px + var(--sab)) calc(10px + var(--sal)); max-height: calc(100% - 20px - var(--sat) - var(--sab)); overflow: auto; overscroll-behavior: contain; padding: 20px 18px 18px; border-radius: 20px; background: rgba(13,23,52,0.92); box-shadow: 0 22px 60px rgba(4,8,24,0.5); }
+  .kb-intro[data-open] { pointer-events: auto; }
+  .kb-name, .kb-card { position: static; width: auto; max-width: none; padding: 0; border-radius: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; text-shadow: none; }
+  .kb-h1 { font-size: clamp(28px, 9vw, 40px); }
+  .kb-role { margin-bottom: 10px; font-size: clamp(13px, 3.85vw, 15px); text-wrap: balance; } /* one line down to 360 px */
+  .kb-pitch { margin-bottom: 16px; font-size: 15.5px; max-width: none; }
+  .kb-actions { flex-direction: column; align-items: stretch; }
+  .kb-start { padding: 15px 20px 17px; text-align: center; }
+  .kb .kb-quiet { padding: 13px 12px; border: 1.5px solid rgba(255,255,255,0.34); border-radius: 13px; text-align: center; text-decoration: none; font-weight: 600; opacity: 1; }
+}
+/* on a tablet the sheet is a card in the middle, not edge to edge */
+@media (min-width: 701px) and (max-aspect-ratio: 4/5) {
+  .kb-intro { left: 16px; right: 16px; bottom: calc(28px + var(--sab)); max-width: 540px; margin: 0 auto; padding: 26px 26px 22px; }
+  .kb-h1 { font-size: 40px; }
+  .kb-pitch { font-size: 16.5px; }
+}
+
+/* ---------- 2. a phone on its side (or any short window) */
+@media (max-height: 520px) {
+  /* one compact row along the top */
+  .kb-hud { gap: 8px; padding: calc(8px + var(--sat)) calc(12px + var(--sar)) 8px calc(12px + var(--sal)); }
+  .kb-who span { display: none; }
+  .kb-dock { gap: 6px; padding: 6px 7px 9px; }
+  .kb .kb-dock button { width: 36px; height: 36px; }
+  .kb .kb-tool { height: 40px; }
+  .kb .kb-tool:not(.kb-home) { width: 40px; }
+  .kb[data-mode="intro"] :is(.kb-dock, .kb-tools) { opacity: 0; visibility: hidden; }
+
+  /* title card: the name in the top left corner, the buttons in the bottom right, the keyboard between them */
+  .kb-name { left: calc(12px + var(--sal)); top: calc(56px + var(--sat)); max-width: min(340px, 46vw); padding: 12px 14px; border-radius: 16px; background: rgba(13,23,52,0.84); text-shadow: none; }
+  .kb-h1 { margin-bottom: 6px; font-size: 26px; }
+  .kb-role { margin-bottom: 8px; font-size: 14px; }
+  .kb-pitch { font-size: 13.5px; line-height: 1.45; }
+  .kb-card { right: calc(12px + var(--sar)); bottom: calc(12px + var(--sab)); width: min(350px, 46vw); max-height: calc(100% - 24px - var(--sat) - var(--sab)); overflow: auto; overscroll-behavior: contain; padding: 14px 16px 12px; }
+  .kb-intro[data-as="help"] .kb-card { width: min(540px, calc(100vw - 24px - var(--sal) - var(--sar))); max-height: calc(100% - 76px - var(--sat) - var(--sab)); } /* under the section keys; it scrolls if it must */
+  .kb[data-touch="true"] .kb-intro[data-as="title"] .kb-controls { display: none; }
+  .kb[data-touch="true"]:not([data-scene3d="none"]) .kb-intro[data-as="title"] .kb-card { width: max-content; }
+  .kb[data-touch="true"] .kb-intro[data-as="title"] .kb-actions { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .kb-card h2 { margin-bottom: 6px; font-size: 19px; }
+  .kb-card > p { margin-bottom: 10px; font-size: 13.5px; }
+  .kb-controls { margin-bottom: 12px; gap: 5px 14px; font-size: 13.5px; }
+  .kb-start { min-height: 44px; padding: 0 18px 2px; font-size: 15.5px; }
+
+  /* smaller controls in the two bottom corners, and the hints between them, clear of Thock and the key labels */
+  .kb-pad { left: calc(12px + var(--sal)); bottom: calc(12px + var(--sab)); width: 116px; height: 116px; }
+  .kb-jump { right: calc(12px + var(--sar)); bottom: calc(12px + var(--sab)); width: 78px; height: 78px; }
+  .kb-slam { right: calc(98px + var(--sar)); bottom: calc(72px + var(--sab)); width: 64px; height: 64px; }
+  .kb-hint { font-size: 14px; padding: 9px 13px; }
+  .kb[data-touch="true"] .kb-hint { bottom: calc(12px + var(--sab)); max-width: calc(100vw - 348px - var(--sal) - var(--sar)); }
+  .kb[data-touch="true"]:not([data-mode="section"]) .kb-toast { bottom: calc(14px + var(--sab)); max-width: calc(100vw - 348px - var(--sal) - var(--sar)); }
+  /* the last card: top right, under the sound buttons, and low enough to stay clear of Slam */
+  .kb[data-touch="true"] .kb-finish { --fx: 0px; top: calc(62px + var(--sat)); right: calc(12px + var(--sar)); left: auto; width: min(330px, calc(100vw - 196px - var(--sal) - var(--sar))); padding: 12px 14px 13px; }
+  .kb-finish p { margin-bottom: 9px; font-size: 14px; }
+  .kb-finish strong { font-size: 14.5px; }
+  .kb-finish > div { flex-wrap: nowrap; }
+  .kb .kb-finish .kb-go { flex: 1 1 0; min-width: 0; min-height: 40px; padding: 6px 10px 6px 6px; font-size: 13.5px; }
+
+  /* a section's bar: everything on one slim row, so the page keeps most of the height */
+  .kb-bar { flex-wrap: nowrap; gap: 8px; padding-top: calc(6px + var(--sat)); padding-bottom: 6px; }
+  .kb-bar-key { width: 40px; height: 40px; border-radius: 9px; font-size: 21px; }
+  .kb-bar h1 { flex: 0 1 auto; font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .kb-tabs { flex: 0 1 auto; min-width: 0; gap: 5px; }
+  .kb .kb-tabs button { flex: 0 1 auto; width: 38px; min-width: 24px; height: 40px; }
+  .kb .kb-close { height: 40px; padding: 0 13px; }
+  .kb-close kbd, .kb-close-long { display: none; }
+  .kb-close-short { display: inline; }
+  .kb-page { --th: 42px; padding-top: 18px; padding-bottom: calc(56px + var(--sab)); }
+  .kb-page .kb-readout { bottom: 8px; min-height: 56px; padding: 7px 84px 7px 13px; }
+}
+/* short and narrow at once (small phones on their side): the name, then the counter, give way to the section keys */
+@media (max-height: 520px) and (max-width: 760px) { .kb-who { display: none; } }
+@media (max-height: 520px) and (max-width: 620px) { .kb-count { display: none; } }
+/* and in a section's bar the badge goes, so the title isn't cut short: the dark tab already says which key this is */
+@media (max-height: 520px) and (max-width: 600px) { .kb-bar-key { display: none; } }
+
+/* ---------- 3. the sections on a narrow screen */
+@media (max-width: 700px) {
+  .kb-page { --th: 44px; }
+  /* About: the picture keeps to the right of the name; the facts become rows; the keycaps stack */
+  .kb-about .kb-lede { clear: both; } /* starts under the picture: beside it there is room for two words only */
+  .kb-about .kb-go-row { margin-top: 20px; }
+  .kb-plate { grid-template-columns: 1fr; }
+  .kb-plate > div { display: grid; grid-template-columns: 5.8em 1fr; gap: 12px; padding: 12px 14px 13px; border-left: 0; border-top: 1.5px solid var(--kb-ink); }
+  .kb-plate > div:first-child { border-top: 0; }
+  .kb-plate dt { margin: 3px 0 0; }
+  .kb-plate b { font-size: 16px; }
+  .kb-focus { grid-template-columns: 1fr; gap: 12px; }
+  .kb-focus .kb-ledge { right: 31px; }
+  .kb-page .kb-focus-title { margin-bottom: 24px; }
+
+  /* heads: the picture floats to the right and the heading and its text run round it, full width once past it */
+  .kb-head { display: block; }
+  .kb-head::after { content: ""; display: block; clear: both; }
+  .kb .kb-head .kb-scene { float: right; width: clamp(108px, 33vw, 150px); margin: 2px 0 8px 14px; }
+  .kb-projects .kb-minis { clear: both; }
+  .kb-projects .kb-head { margin-bottom: 56px; }
+  .kb-project { margin-bottom: 58px; }
+  .kb-projects .kb-stand { right: 42px; }
+  .kb-resume .kb-stand { right: 40px; }
+  .kb-resume .kb-cv-actions { margin-bottom: 44px; }
+  .kb .kb-resume .kb-head .kb-scene { width: clamp(96px, 28vw, 128px); }
+  .kb-education .kb-head { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+  .kb-education .kb-head::after { content: none; }
+  .kb .kb-education .kb-head .kb-scene { float: none; order: 0; width: 150px; margin: 0; }
+  .kb-education .kb-cert { flex: none; width: 100%; margin-top: 0; }
+
+  .kb-mini { white-space: normal; text-align: left; }
+  .kb-yr { grid-template-columns: 1fr; }
+  .kb-yr-name { margin-bottom: 3px; }
+  .kb-yr-axis .kb-yr-name { display: none; }
+  /* the line moves in a little, so that he has room to stand on it without leaving the screen */
+  .kb-page .kb-timeline { margin-top: 58px; padding-left: 9px; }
+  .kb-timeline > li { grid-template-columns: 1fr; }
+  .kb-timeline .kb-ledge { left: 1.5px; }
+  .kb-when { position: relative; text-align: left; padding: 0 0 8px 23px; border-left: 3px solid var(--kb-ink); }
+  .kb-when::before { content: ""; }
+  .kb-what::before { content: none; }
+  .kb-what { padding-left: 23px; }
+  .kb-reach > div { grid-template-columns: 1fr; }
+  .kb-acts { flex-wrap: wrap; }
+  .kb-letters i { width: 19px; height: 19px; font-size: 11px; }
+}
+
+/* ---------- the smallest phones (320px wide, or a larger phone with its display zoomed) */
+@media (max-width: 350px) {
+  .kb .kb-tool:not(.kb-home) { width: 40px; }
+  .kb .kb-tool { height: 40px; }
+  .kb[data-mode="play"] .kb-who { display: none; }
+  .kb-dock { gap: 5px; padding-left: 6px; padding-right: 6px; }
+  .kb-count { display: none; } /* the dots under the keys already count them */
+  .kb-bar-key { width: 40px; height: 40px; font-size: 21px; }
+  .kb-bar h1 { font-size: 17px; }
+  .kb-page h2 { font-size: 27px; }
+  .kb .kb-head .kb-scene { width: 96px; margin-left: 12px; }
+  .kb-page .kb-focus-title { font-size: 17px; }
+  .kb-focus .kb-ledge { right: 28px; }
+  .kb-what, .kb-when { padding-left: 21px; }
+}
+@media (max-width: 350px) and (min-height: 521px) {
+  .kb-pad { left: calc(12px + var(--sal)); bottom: calc(20px + var(--sab)); width: 112px; height: 112px; }
+  .kb-jump { right: calc(12px + var(--sar)); bottom: calc(22px + var(--sab)); width: 80px; height: 80px; }
+  .kb-slam { right: calc(98px + var(--sar)); bottom: calc(84px + var(--sab)); width: 64px; height: 64px; }
+  .kb[data-touch="true"] .kb-hint { bottom: calc(160px + var(--sab)); }
+}
+/* With reduced motion globals.css turns every animation and transition off; what is left to say is how the
+   ring round Slam looks when it stands still. */
+@media (prefers-reduced-motion: reduce) { .kb-slam[data-hot]::after { opacity: 0.8; transform: scale(1.02); } }

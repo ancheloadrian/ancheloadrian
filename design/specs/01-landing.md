@@ -44,7 +44,7 @@ browser bars slide away.
 | Tagline | 0.0355W, 0.158W | 0.0306W, 700, line-height 1.12, tracking −0.035em | two lines that break where a reader pauses: "Senior software engineer / building business apps". On the same left edge as the logo and the H, a line's height above "HI" |
 | Headline line 1 "HI, I'M" | 0.03W, 0.2378W | 0.148W, 800, tracking −0.056em, line-height 1 | |
 | Headline line 2 "ADRIAN!" | 0.3W, 0.3548W | same | cap line at 0.3762W from the top of the composition |
-| **Thock slot** | centre x 0.4845W; soles at 0.3762W | 0.168W tall × 0.1978W wide | his box: soles to helmet top, mitt to mitt (aspect 1.1774); tap or click him and he cheers |
+| **Thock slot** | centre x 0.4845W; soles at 0.3762W | 0.168W tall × 0.1978W wide | his box: soles to helmet top, mitt to mitt (aspect 1.1774); hit him and he reacts, hit him five times and he falls (see below) |
 | "Let's talk" blob | 0.6W, 0.226W (clear of his waving mitt) | 0.142W × 0.09W (at least 112 × 44 px), rotated −6° | ink pill, paper text 700; hover lime |
 | Clapperboard (prop) | centre 0.836W, 0.172W | slot 0.112W; with its stick up it fills about 90% of the height | slot `float-a`, 3D |
 | Lime cursor (prop) | centre 0.14W, 0.5W | slot 0.096W; the cursor fills about 80% of it | slot `float-b`, 3D |
@@ -68,6 +68,11 @@ browser bars slide away.
   above the page; it ignores the pointer).
 - Until his take-off point the WebGL layer scrolls **with** the page, so he never
   slides on the letters (see [06-motion](06-motion.md#the-3d-layer-and-the-scroll)).
+- **Hit him** (a click or a tap) and he cheers, the third and fourth time he rocks on his feet, and the
+  fifth knocks him off: he tips over the letters, falls in front of everything out of the bottom of the
+  screen, and lands on the [keyboard page](09-keyboard.md#the-way-down). Nothing on the page says so.
+- For the Tab key there is a link right after the headline, "Read my CV on Thock's keyboard". It only shows
+  while it has the focus, like the skip link, as an ink pill with paper text, top left.
 
 ### The fan of cards
 
@@ -118,7 +123,8 @@ are too small for a description, so they carry the name only, the arrows stand f
 Each 3D slot shows its poster still (`/posters/thock.webp`, `clapper.webp`,
 `cursor.webp`), rendered from the same code by `npm run posters`, so the page
 looks the same, just still. The stills fade out once the live scene is ready
-(`html[data-scene="live"]`).
+(`html[data-scene="live"]`). Thock's still takes hits too: it rocks by 4.5 to 12 degrees, and at the
+fifth it tips and falls in front of the cards (1 s).
 
 ## Don't
 

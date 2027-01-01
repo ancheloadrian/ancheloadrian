@@ -55,6 +55,8 @@ is 390 × 664 in Safari with the bars showing, not 390 × 844.
   at least 36 px tall and can be hit over at least 44.
 - What peeks in from the side must still be readable: on phones the fan's side cards
   show their names on the half that is on the screen.
+- The keyboard page has sizes of its own (see [09-keyboard](09-keyboard.md#sizes)). It was checked at all the
+  sizes above and at 667 × 375, 568 × 320, 700 × 900 and 932 × 430: nothing overlaps, leaves the screen or is cut.
 - The stacked condition is written in two places, `STACKED_QUERY` in
   `src/timeline.ts` and the media queries in `globals.css`. Change both, and the
   token, together.

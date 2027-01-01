@@ -33,4 +33,27 @@
   --W: min(100vw, 129svh, 1720px);
   --tracking-headline: -0.056em;
   --tracking-title: -0.052em;
+  --signal: #ff4d2e;
+  --kb-mat: #2a4682;
+  --kb-mat-deep: #101c3c;
+  --kb-paper: #f3f6fc;
+  --kb-ink: #131d38;
+  --kb-ink-soft: #52607f;
+  --kb-rule: #d3dcee;
+  --kb-cap: #f4f2ec;
+  --kb-cap-mod: #a9b3c7;
+  --kb-case: #d6dae4;
+  --kb-about: #ff7ab8;
+  --kb-experience: #ffb62e;
+  --kb-projects: #4d9dff;
+  --kb-skills: #3ddc97;
+  --kb-education: #a488ff;
+  --kb-resume: #2ccfd6;
+  --kb-contact: #c3e03a;
+}
+
+/* the keyboard page; --font-rounded and --font-plex come from next/font in src/app/keyboard/page.tsx */
+.kb {
+  --kb-display: var(--font-rounded), "Arial Rounded MT Bold", Nunito, ui-rounded, system-ui, sans-serif;
+  --kb-text: var(--font-plex), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 }

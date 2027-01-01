@@ -4,6 +4,7 @@ export const tokens = {
   color: {
     page: { paper: "#f8f8f5", ink: "#222220", mist: "#e4e5e3", graphite: "#272725", lime: "#e5ff00", muted: "#6b6b66", pill: "#ebebe7", line: "#d3d4cf" },
     thock: { body: "#262f52", signal: "#ff4d2e", mouth: "#ff9fb5", lip: "#d9587a", pupil: "#0c1122" },
+    keyboard: { mat: "#2a4682", matDeep: "#101c3c", paper: "#f3f6fc", ink: "#131d38", inkSoft: "#52607f", rule: "#d3dcee", cap: "#f4f2ec", capMod: "#a9b3c7", case: "#d6dae4", about: "#ff7ab8", experience: "#ffb62e", projects: "#4d9dff", skills: "#3ddc97", education: "#a488ff", resume: "#2ccfd6", contact: "#c3e03a" },
     screen: {
       rcb: { ink900: "#05080F", ink800: "#0A0E14", ink700: "#0F141E", ink600: "#151B28", ink500: "#1C2333", ink400: "#2A3344", chrome50: "#F4F6FA", chrome100: "#E2E7F0", chrome200: "#C2CCDB", gold: "#D4AF37", amber: "#FFB347", emerald: "#34d399" },
       tool: { canvas: "#ecece8", dot: "#cfd0cb", frame: "#ffffff", wire: "#dcddd8", wireStrong: "#c4c5c0", text: "#222220", muted: "#6f6f69", lime: "#e5ff00", guide: "#d23b6b" },

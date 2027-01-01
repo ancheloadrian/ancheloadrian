@@ -25,6 +25,17 @@ Implementation notes and the test checklist are in `docs/accessibility.md`.
 | lime on ink (the "Generated", "After" and "Finished" tags, the card's arrow) | 14.1 | all text |
 | ink on lime (the logo's badge, the handle between two pictures) | 14.1 | all text |
 
+On the keyboard page:
+
+| Pair | Ratio | OK for |
+| --- | --- | --- |
+| its ink #131d38 on drafting paper / on a white keycap | 15.4 / 14.9 | all text |
+| soft ink #52607f on drafting paper | 5.8 | all text |
+| its ink on the seven section colours | 6.0 (purple, blue) to 11.1 (yellow-green) | all text |
+| its ink on red (Start playing, Slam) | 5.0 | all text |
+| white on the desk mat | 9.1 | all text |
+| white on the dark glass, with white keys behind it / on the counter in it | 5.8 / 5.1 at the least | all text |
+
 Lime on paper is 1.1:1, so lime never carries meaning alone: the selected tab
 and the current step also change shape or outline, and lime fills always sit
 under ink text.
@@ -32,7 +43,7 @@ under ink text.
 ## Focus, keyboard, targets
 
 - Every interactive element shows a 3 px ink focus ring with a 3 px offset.
-- Order follows the page: skip link → nav → landing → tabs → chapter copy →
+- Order follows the page: skip link → nav → landing (with the link to the keyboard page) → tabs → chapter copy →
   jump buttons → work → visuals → about → contact → footer → section bar (only when it shows).
 - The skip link appears when it gets the focus.
 - Everything between the skip link and the footer is in `main`; headings go down one level at
@@ -56,12 +67,28 @@ under ink text.
 
 - The WebGL layer is decorative (`aria-hidden`); everything it shows is also said
   in text (chapter copy, demo note, alt-free posters).
-- Thock's reaction to a tap is a flourish, not a control: nothing depends on it.
+- Thock's reaction to a tap is a flourish, not a control: nothing depends on it. The page he falls to has a
+  link of its own for the Tab key, and an address.
 - Reduced motion: no jump, cross-fade instead; no idle animation, no arrivals.
 - Without WebGL: poster stills in the same places, same layout.
 - The demo film starts by itself but has a pause button right under it, no sound and no
   flashing; with reduced motion it waits to be played. Its description says what happens
   in it (`video.film.alt`).
+
+## The keyboard page
+
+- **The game is optional.** The row of keys at the top is a `nav` of real buttons ("A, About") that opens every
+  section; "Skip the game and read the CV" is on the first card. The sections are ordinary text.
+- The board is one tab stop with a description. W A S D, the arrows, Space and Shift steer Thock only during the
+  game. On the title card and in a section they do what they always do, and a button or link that has the focus
+  keeps Space and Enter even during the game.
+- A section is a `role="dialog"` with `aria-modal`; the board behind it is `inert`, Escape or Back closes it, and
+  the focus returns to the board.
+- White focus rings on the board, ink ones on paper. Sound is on at first, as in any game, but nothing is heard
+  before the first click; the button for it is top right, M does the same during the game, and the choice is
+  remembered.
+- Thock beside the text is decoration (`aria-hidden`), and so are the touch controls: a screen reader gets the
+  row of keys instead.
 
 ## Copy
 

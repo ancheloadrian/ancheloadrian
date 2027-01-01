@@ -47,7 +47,7 @@ if (changed.length === 0) process.exit(0);
 const VERSIONS = "docs/VERSIONS.md";
 const problems = [];
 const others = changed.filter((f) => f !== VERSIONS);
-const frontend = changed.filter((f) => /^(src\/(app|ui|screens|scene)\/|src\/(content|timeline)\.ts$|public\/(posters|video)\/|design\/tokens\.json$)/.test(f) && !f.includes("/dev/"));
+const frontend = changed.filter((f) => /^(src\/(app|ui|screens|scene|keyboard)\/|src\/(content|timeline)\.ts$|public\/(posters|video|keyboard)\/|design\/tokens\.json$)/.test(f) && !f.includes("/dev/"));
 const designTouched = changed.some((f) => f.startsWith("design/") && f !== "design/tokens.json") || changed.includes("design/tokens.json");
 
 // the newest entry: first "## x.y.z" heading outside code fences, up to the next one

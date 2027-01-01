@@ -1,7 +1,8 @@
 # 06 · Motion
 
 Code: `src/timeline.ts` (scroll → story values), `src/scene/stage.ts` (the 3D, Thock's
-placement and jump), `src/scene/thock.ts` (his poses), `src/app/globals.css` (UI transitions)
+placement and jump), `src/scene/thock.ts` (his poses), `src/app/globals.css` (UI transitions).
+What moves on the keyboard page is in [09-keyboard](09-keyboard.md).
 
 Everything in the story is **scrubbed by the scroll**: positions and poses are
 pure functions of how far the visitor has scrolled, so scrolling back plays it
@@ -52,7 +53,7 @@ screen fades in (0.9 → 1). Once landed, the WebGL layer is clipped to the pane
 | End of each chapter (0.80 – 0.95 of it) | turns to the visitor and waves |
 | Camera pushes in (`hold` 0.25 → 0.95) | steps closer (spot 1.5 → 1.3, scale 2.05 → 1.85); if there's no room beside the laptop he moves to its front corner and shrinks so his helmet stays below the display |
 | The same, stacked layout (phones) | steps **forward first, then in**, round the laptop's corner, to stand in front of its right half (x 0.36, scale 0.95) while the camera closes in on the display |
-| Tapped or clicked | turns to the visitor, **cheers** and hops (1.3 s); not while he is in the air |
+| Hit (tapped or clicked) | see [Hits](#hits) |
 
 The push-in is eased with a 90 ms lag, so wheel steps don't show. After a jump
 straight to a chapter it waits until Thock has landed.
@@ -62,7 +63,28 @@ straight to a chapter it waits until Thock has landed.
 - Turns toward the pointer (yaw ±0.5 rad, pitch −0.05…0.08) with a 0.3 s lag;
   pupils look at it. Without a pointer he looks around slowly.
 - Waves about 0.9 s after the page opens, then every 6–10 s waves (60%) or
-  glances up (40%). Tapped or clicked, he looks at you, cheers and hops.
+  glances up (40%).
+
+## Hits
+
+A click or a tap on Thock, wherever he is between the headline and the laptop. They add up for as long as the
+visit lasts, and he looks at whoever it was for 1.3 s.
+
+| Hit | What he does |
+| --- | --- |
+| 1, 2 | **cheers** and hops |
+| 3, 4 | **rocks** on his feet, away from the finger, by 0.24 and then 0.44 rad: one and a half swings a second that die away in about a second, arms going round, mouth an "o". While the scroll has his arms and legs (crouching, jumping) hits 1 and 2 rock him too, by 0.14 |
+| 5 | **falls** |
+
+The fall runs on the clock, the one thing in the story that does. He loses his balance for 0.66 s (`TIP`),
+arms like a windmill, tipping over the edge of one boot to 1.05 rad; then nothing holds him: gravity of 3.6
+screens per second², a turn of 6.5 rad/s, arms and boots flailing. He goes to the side away from the finger.
+Where there is no room there he goes to the other one, and beside the laptop always to the free side; if that
+is narrow (a phone) his boots slip out from under him and he travels less. In the middle of the jump there is no
+balance to lose, so he drops at once. He falls in front of the laptop, and out of the panel.
+
+When he is out of sight the **curtain** comes up from the bottom (0.42 s, accelerating): the keyboard page's
+blueprint with a few streaks of light running upward. The page changes behind it, without a flash.
 
 ## The floating props
 
@@ -128,6 +150,7 @@ slow push in.
 | The centre card's arrow on hover | 0.3 s, 4 px down | `--ease` |
 | Press (any control held down) | 0.15 s to 96% | default |
 | "Keep scrolling" arrow | 1.6 s loop, 4 px | `--ease` |
+| The curtain to the keyboard page | 0.42 s up | cubic-bezier(0.5, 0, 0.6, 1) |
 
 ## Reduced motion (`prefers-reduced-motion: reduce`)
 
@@ -137,4 +160,5 @@ slow push in.
   breathing, blinking, waves, hops, cheers, reaches, prop motion, pointer
   following or camera drift; the camera push-in becomes a cut.
 - No arrivals after the walkthrough; the section bar appears without sliding.
+- Hits on Thock don't move him; the fifth changes the page.
 - The demo film waits on its poster until it is played.

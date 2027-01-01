@@ -17,9 +17,14 @@ const POSES = [
   { id: "tuck", label: "Cartwheel" },
   { id: "fall", label: "Fall" },
   { id: "land", label: "Land" },
+  { id: "knocked", label: "Hit, rocking" },
+  { id: "balance", label: "Losing balance" },
+  { id: "plunge", label: "Knocked off" },
   { id: "puzzled", label: "Puzzled (film)" },
 ] as const;
 const FLIGHT: Record<string, number> = { crouch: 0.06, up: 0.14, tuck: 0.45, fall: 0.82, land: 0.96 };
+/** The fifth hit: losing his balance, then falling, and how far he has turned over by then. */
+const OVER: Record<string, { teeter?: number; plunge?: number; tumble: number }> = { balance: { teeter: 1, tumble: 0.45 }, plunge: { plunge: 1, tumble: 2.4 } };
 const VIEWS = [
   { label: "Landing view", pitch: 0.08, yaw: -0.2 },
   { label: "Three-quarter", pitch: 0.2, yaw: -0.75 },
@@ -58,7 +63,11 @@ export default function ThockSheet() {
           if (p.id === "wave") th.wave();
           if (p.id === "cheer") th.cheer();
           if (p.id === "puzzled") th.puzzled = 1;
-          for (let k = 0; k < 60; k++) th.update(1 / 60, (p.id === "wave" ? 0.5 : 1) + k / 60, false);
+          Object.assign(th, OVER[p.id]);
+          for (let k = 0; k < 60; k++) {
+            if (p.id === "knocked" && k === 50) th.knock(-0.44); // as far as he goes, ten frames later
+            th.update(1 / 60, (p.id === "wave" ? 0.5 : 1) + k / 60, false);
+          }
           th.root.updateMatrixWorld(true);
           th.fadeLegends(cam.position);
           renderer.setViewport(c * CW, (VIEWS.length - 1 - r) * CH, CW, CH);

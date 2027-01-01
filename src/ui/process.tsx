@@ -1,5 +1,6 @@
 import { useEffect, useRef, type KeyboardEvent } from "react";
 import { chapters, demoNote, demoNoteShort, walkthrough, type Chapter } from "../content";
+import type { WayDown } from "../keyboard/handover";
 import { quadMatrix } from "../scene/projection";
 import { Screen } from "../screens/screen";
 import { Code } from "../screens/parts";
@@ -12,22 +13,29 @@ const setScene = (mode: "loading" | "live" | "static") => {
   document.documentElement.dataset.scene = mode;
 };
 
-/** The sticky WebGL layer: one canvas for Thock, the laptop and the props, plus the laptop's HTML screen. */
-export function Stage({ storyRef }: { storyRef: React.RefObject<HTMLDivElement | null> }) {
-  const canvas = useRef<HTMLCanvasElement>(null);
+/** The sticky WebGL layer: one canvas for Thock, the laptop and the props, plus the laptop's HTML screen.
+    `way`: what happens when he is hit. */
+export function Stage({ storyRef, way }: { storyRef: React.RefObject<HTMLDivElement | null>; way: WayDown }) {
+  const layer = useRef<HTMLDivElement>(null);
   const overlay = useRef<HTMLDivElement>(null);
   const s = useStoryState();
 
   useEffect(() => {
-    const el = { canvas: canvas.current, overlay: overlay.current, story: storyRef.current };
-    if (!el.canvas || !el.overlay || !el.story) return;
-    const { canvas: c, overlay: ov, story } = el as { canvas: HTMLCanvasElement; overlay: HTMLDivElement; story: HTMLDivElement };
+    const el = { layer: layer.current, overlay: overlay.current, story: storyRef.current };
+    if (!el.layer || !el.overlay || !el.story) return;
+    const { layer: box, overlay: ov, story } = el as { layer: HTMLDivElement; overlay: HTMLDivElement; story: HTMLDivElement };
     let stop = new AbortController();
     // three.js and the scene load after the page has painted and is usable; the posters
     // stand in until the first live frame.
     const start = async () => {
       const { signal } = stop;
       setScene("loading");
+      // Every stage draws on a canvas of its own. This page stays in memory while the visitor is on the
+      // keyboard page, and a second stage on the first one's canvas would inherit its leftovers.
+      const c = document.createElement("canvas");
+      c.className = "stage-canvas";
+      box.prepend(c);
+      signal.addEventListener("abort", () => c.remove(), { once: true });
       try {
         const { createStage } = await import("../scene/stage");
         await createStage({
@@ -36,6 +44,7 @@ export function Stage({ storyRef }: { storyRef: React.RefObject<HTMLDivElement |
           story,
           reduced: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
           signal,
+          way,
           onReady: () => setScene("live"),
           onFail: () => setScene("static"),
           onRestored: () => {
@@ -59,11 +68,10 @@ export function Stage({ storyRef }: { storyRef: React.RefObject<HTMLDivElement |
       clearTimeout(timer);
       stop.abort();
     };
-  }, [storyRef]);
+  }, [storyRef, way]);
 
   return (
-    <div className="stage" aria-hidden="true">
-      <canvas ref={canvas} className="stage-canvas" />
+    <div ref={layer} className="stage" aria-hidden="true">
       <div ref={overlay} className="stage-screen">
         <Screen chapter={s.screenChapter} step={s.screenStep} />
         <span className="notch" />

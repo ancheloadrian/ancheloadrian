@@ -9,7 +9,7 @@
 | three.js | 0.187 | plain three, no React Three Fiber (see decisions/0002) |
 | Tailwind CSS | 4.3 via `@tailwindcss/turbopack` | most styling is hand-written CSS classes in `globals.css`; utilities for small layout bits |
 | TypeScript | 5 | strict |
-| Fonts | Host Grotesk, JetBrains Mono (variable, self-hosted) | `next/font/local` in `src/app/layout.tsx` |
+| Fonts | Host Grotesk, JetBrains Mono (variable, self-hosted) | `next/font/local` in `src/app/layout.tsx`; the keyboard page adds M PLUS Rounded 1c and IBM Plex Sans in `src/app/keyboard/page.tsx` |
 | Scripts | Node ≥ 20.9, Playwright, sharp | posters, frames, tokens, hooks; `npm run film` also needs ffmpeg |
 
 ## Folders
@@ -20,9 +20,10 @@ src/
     layout.tsx        root layout: fonts, metadata, <html data-scene>
     page.tsx          the home page: renders <Site /> and its structured data
     work/<slug>/page.tsx   a case study on its own page; work/case.tsx does the work for all of them
+    keyboard/page.tsx, keyboard.css   the keyboard page's route and all its styles (inside .kb)
     seo.ts            Adrian in schema.org's words, and the helper that writes structured data
     robots.ts, sitemap.ts   /robots.txt and /sitemap.xml
-    globals.css       all page styles (imports tokens.css)
+    globals.css       the styles of every other page (imports tokens.css)
     tokens.css        GENERATED from design/tokens.json
     favicon.ico, icon.png, apple-icon.png, opengraph-image.png   GENERATED; Next.js links them by name
     fonts/            woff2 + OFL licences
@@ -43,18 +44,22 @@ src/
     video.tsx         the editing desk (the demo film with its timeline)
     compare.tsx       two pictures of the same thing and the handle between them
     section-bar.tsx   the section links that slide in on scroll-up after the walkthrough
+    way-down.tsx      counts the hits on Thock and leads to the keyboard page behind a curtain
+    local-time.ts     the time in Colombo, on both pages
     diagrams.tsx      draws a project's diagram from data in content.ts
     shared.tsx        icons, BandHead (a section's title), CV link, Copy button, FitBox, useSideDrag, useStoryState
   screens/            the laptop's HTML screen (960 × 600) and its states
   scene/              three.js: stage (placement, timeline, behaviour), thock, macbook, props, lighting, projection, fonts
+  keyboard/           the keyboard page: session, CV, words, sound, ui/ (React), world/ (its 3D); see keyboard.md
   timeline.ts         measures the layout, turns scroll into story values, scroll helpers
-  content.ts          every word and fact on the page
+  content.ts          every word and fact on the main page; the keyboard page takes its facts from here too
   posters.ts          renders poster stills (used by /dev/posters)
   film.ts             draws the demo film (used by /dev/film; never in the page)
   generated/          GENERATED: tokens.ts, poster-work-quad.json
 public/
   cv.pdf              the CV served at /cv.pdf
   posters/            poster stills (WebP), written by npm run posters
+  keyboard/           the keyboard page's pictures of Thock (WebP), from the artifact it began as
   video/              the demo film, its poster and the small frames on its timeline, written by npm run film
 scripts/              tokens, posters, film, share card and icons, design frames, model sheets, copy check, Claude Code hooks
 design/               tokens, specs, frames, Thock, 3D notes
@@ -95,6 +100,10 @@ docs/                 this folder
    `/sitemap.xml`, all on `site.url`.
 8. **Fallbacks**: no WebGL → posters + pinned screen; reduced motion → no jump,
    cross-fade, no idle animation.
+9. **The keyboard page** (`/keyboard`) is a static page with a game in it. Five hits on Thock lead there by a soft
+   navigation, so the document stays the same and the main page waits in memory, hidden, with its effects cleaned
+   up and its 3D taken down. Whatever one page does to the document or the graphics card, it undoes when it is
+   hidden. How it works: `keyboard.md`; why: `decisions/0009-keyboard-page.md`.
 
 ## Generated files (never edit by hand)
 
@@ -111,7 +120,8 @@ docs/                 this folder
 
 ## Conventions
 
-- Content lives in `src/content.ts`; components don't hard-code copy.
+- Content lives in `src/content.ts` (the keyboard page's in `src/keyboard/words.ts` and `cv.ts`); components
+  don't hard-code copy.
 - Colours come from tokens (`var(--ink)`, `bg-paper`, `tokens.color.thock`);
   a new colour starts as a token.
 - Landing positions are multiples of `--W`; anything 3D sits in a DOM slot so the

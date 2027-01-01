@@ -22,8 +22,8 @@ after `npm install`.
 | `npm run posters` | With `npm run dev` running: re-render the poster stills into `public/posters/` and the screen quad into `src/generated/`. |
 | `npm run film` | With `npm run dev` running and `ffmpeg` installed: render the demo film, its poster and the timeline's frames into `public/video/` (about two minutes). |
 | `npm run brand` | With `npm run dev` running: remake the share card and the icons in `src/app/` from the posters and the landing's words. |
-| `npm run copy` | With a server running: read every word on the home page and the case studies' pages (text, alt texts, labels, the head) and list what breaks the punctuation rules in `content.md`, then check each page's title, description, headings, canonical link, share image and structured data, robots and the sitemap. `npm run copy -- --all` prints every string, to proofread. |
-| `npm run design:frames [words…]` | With a server running: recapture reference frames in `design/frames/` (all, or names containing the words, e.g. `landing phone-05`). |
+| `npm run copy` | With a server running: read every word on the home page, the case studies' pages and the keyboard page with its seven sections (text, alt texts, labels, the head) and list what breaks the punctuation rules in `content.md`, then check each page's title, description, headings, canonical link, share image and structured data, robots and the sitemap. `npm run copy -- --all` prints every string, to proofread. |
+| `npm run design:frames [words…]` | With a server running: recapture reference frames in `design/frames/` (all, or names containing the words, e.g. `landing phone-05`). The keyboard page's need `npm run dev`, because the game is stepped by hand for them. |
 | `npm run design:thock`, `npm run design:props` | With `npm run dev` running: re-render `design/characters/thock-sheet.png`, `design/3d/props-sheet.png`. |
 
 The scripts find the server from `BASE_URL`, else the dev server's
@@ -38,6 +38,9 @@ instead, many times faster and all but identical.
 `next.config.ts` adds the `dev.tsx` page extension only under `next dev`, so
 `src/app/dev/**/page.dev.tsx` are routes in development and don't exist in a
 production build. Use the same pattern for any other internal tool page.
+
+The keyboard page has a development hook instead, `window.__keyboard`, to stop the game and step it by hand
+(`keyboard.md`).
 
 ## Next.js 16.5 notes
 
@@ -64,7 +67,7 @@ production build. Use the same pattern for any other internal tool page.
 
 Replace `public/cv.pdf` (keep the name). The download name is
 `contact.cvDownloadName` in `src/content.ts`. If the CV's facts changed, update
-`src/content.ts` too (see `content.md`).
+`src/content.ts` too (see `content.md`), and `src/keyboard/cv.ts` for the keyboard page (see `keyboard.md`).
 
 ## Troubleshooting
 

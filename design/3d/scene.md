@@ -1,5 +1,7 @@
 # 3D scene
 
+The first part is about the main page's scene; [the keyboard](#the-keyboard) is a world of its own.
+
 Code: `src/scene/stage.ts` (placement, timeline, behaviour), `src/scene/lighting.ts`,
 `src/scene/macbook.ts`, `src/scene/props.ts`, `src/scene/thock.ts`, `src/scene/projection.ts`
 Posters: `src/posters.ts` → `npm run posters` → `public/posters/`
@@ -59,6 +61,9 @@ environment.
   (x 0.36, scale 0.95, yaw −30°, just in front of the base), clamped so that his
   waving mitt stays 8 px inside the panel.
 
+- When Thock is knocked off he falls **in front of** the laptop: for the fall he is moved 30% of the way
+  toward the camera and made 30% smaller, which looks the same and passes in front of everything.
+
 ## Props
 
 ![Props sheet](props-sheet.png)
@@ -112,3 +117,26 @@ on the dev page `/dev/film`; `npm run film` draws it frame by frame and encodes
 `public/video/demo.mp4`, its poster and the small frames on the timeline (needs `ffmpeg`).
 Re-run it after changing Thock, the light, the UI card or the paper plane. What happens in
 it: [04-sections](../specs/04-sections.md#the-demo-film).
+
+## The keyboard
+
+Code: `src/keyboard/world/`. What it looks like and how it plays: [09-keyboard](../specs/09-keyboard.md).
+
+- **Units**: one key (1u, 19.05 mm) is 2 units; the board is 15 × 5 keys around the origin, key tops at y 1, the
+  desk at −1. Thock is 0.535 tall, the size he has everywhere, so a key is nearly four times as wide as he is.
+- **The board**: a 60% ANSI layout, 61 positions. Keycaps are rounded rectangles that taper to a softer top
+  (0.56 between two tops, 0.14 between two bases); their letters are painted at 128 px a unit and lie on top. Every
+  key sits on a spring (stiffness 520, damping 22), so steps, landings and slams run through the board as waves.
+- **Camera**: orthographic, 30° round and 38° up. The title shot shows the whole board where it fits; while
+  playing it follows Thock a little ahead of where he runs.
+- **Light**: one sky light and one sun with cast shadows (2048², 1024² on phones), and the keyboard's own
+  backlight, which the plate, the skirts of the caps and the desk pick up in their shaders, with the rings of a
+  slam and the lamp Thock carries at night. Three looks (day, gold, night) are blended by the clock in Colombo.
+  Two point lights, for the open switch and for the flash of a hit, are always in the scene and dark until they
+  are needed: adding one at the first slam would compile every shader again at the worst moment.
+- **Breaking**: the cap is cut into solid pieces along rays from the point that was hit. At first they are only
+  pulled a hair apart, so that light leaks through the cracks; then they fly, with a little physics of their own,
+  and on the way out every piece travels home again.
+- **His size on the way in**: he starts at 24% of the screen's height and shrinks as something does that falls
+  away from you, although the camera has no perspective.
+- **Slow devices**: fewer pixels first (78%, twice), then no cast shadows, each only if it really helps.

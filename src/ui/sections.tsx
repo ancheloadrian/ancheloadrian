@@ -1,7 +1,7 @@
-import { useSyncExternalStore } from "react";
 import { aboutParagraphs, contact, education, experience, profile, projectLabels, projects, skills, workIntro } from "../content";
 import { openCase } from "./case-study";
 import { Frame } from "./frame";
+import { useTimeThere } from "./local-time";
 import { ArrowUpRight, BandHead, CopyButton, CvButton } from "./shared";
 
 export function Work() {
@@ -52,16 +52,8 @@ export function Work() {
   );
 }
 
-/** The time where Adrian is, written "9.41 am". The page is prerendered, so the server leaves the
-    time out and the browser fills it in, then keeps it to the minute. */
-const clock = new Intl.DateTimeFormat("en-GB", { timeZone: profile.timeZone, hour: "numeric", minute: "2-digit", hour12: true });
-const timeThere = () => clock.format(new Date()).replace(":", ".");
-const everyFewSeconds = (tick: () => void) => {
-  const id = window.setInterval(tick, 5000);
-  return () => window.clearInterval(id);
-};
 function LocalTime() {
-  const time = useSyncExternalStore(everyFewSeconds, timeThere, () => "");
+  const time = useTimeThere();
   return <span>{time ? `${time} now, ${profile.utcOffset}` : profile.utcOffset}</span>;
 }
 

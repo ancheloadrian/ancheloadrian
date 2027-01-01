@@ -20,6 +20,94 @@ largest bump among them and lists them all.
 
 ---
 
+## 1.4.0 — 2027-01-01 · The keyboard portfolio joins the site, and Thock falls to it
+
+**Type:** minor · **Where:** Claude Code session
+
+### Summary
+Adrian's isometric keyboard, until now a portfolio of its own on claude.ai, is a page of this site: `/keyboard`, the
+CV as a small game. Hit Thock five times on the main page and he loses his balance, falls out of the bottom of the
+screen and lands on that keyboard, where visitors walk him over the keys and slam through the seven coloured ones to
+open the parts of the CV. Nobody has to play to read it, and nothing on the main page gives the five hits away. On the
+way an older bug came to light and is fixed: closing a case study no longer loads the whole site again.
+
+### Changes
+
+The way down
+- **Added**: hits on Thock count (`src/scene/stage.ts`, `src/ui/way-down.tsx`). The first two make him cheer and hop as
+  before, the third and fourth rock him on his feet, and the fifth knocks him off: he tips over the edge of a boot,
+  arms going round, and falls in front of everything. A curtain in the keyboard's blue follows, and on the next page he
+  falls onto the space bar with a *thock*. It works on the headline, in the middle of his jump and beside the laptop,
+  with a mouse or a finger, and with his still where there is no WebGL.
+- **Added**: poses for it (`src/scene/thock.ts`): rocking, losing his balance, falling. The main page's Thock and the
+  game's are one model now.
+- **Added**: a link to the keyboard page after the headline that only the Tab key and screen readers find
+  (`src/ui/hero.tsx`).
+- **Fixed**: clicks on Thock did nothing once the page had scrolled by about 20 px, although he was still standing there.
+
+The keyboard page
+- **Added**: `/keyboard` (`src/keyboard/`, `src/app/keyboard/`), rebuilt from the artifact in TypeScript and React on the
+  site's own three.js: the board, the game with keyboard and touch controls, sounds and music, the light that follows
+  the clock in Colombo, the seven sections with Thock beside the text, and the small celebration at the end.
+- **Added**: an address for each section (`/keyboard#projects`), so that Back closes it and a link opens it, "Back up to
+  the site" to the exact spot the visitor left, a menu where there is no WebGL, and the page in the sitemap.
+- **Changed** against the artifact: the CV's text follows the site's punctuation rules (2023 to 2025, no colons); names,
+  dates, contact details and keywords come from `src/content.ts`; the first slam no longer stutters; the picture is
+  capped at 5 megapixels, like the main page's; small things are easier to read and to hit (the counter, Slam, the
+  title card on small and sideways phones). The artifact itself is unchanged.
+- **Added**: its colours and two typefaces, M PLUS Rounded 1c and IBM Plex Sans, self-hosted and only loaded there
+  (`design/tokens.json`, `src/app/fonts/`), and fifteen pictures of Thock (`public/keyboard/`).
+
+The rest of the site
+- **Fixed**: after a click on any section link, closing a case study or pressing Back loaded the whole site again and
+  lost the reader's place. The browser's own history entries now carry the state that Next.js needs (`src/ui/site.tsx`).
+- **Changed**: the scroll loop rests while the main page waits in memory behind another (`src/timeline.ts`), and the 3D
+  gives its graphics memory back at once.
+
+Tools and docs
+- **Changed**: `npm run copy` also reads the keyboard page, its seven sections and every word of the game;
+  `npm run design:frames` can step the game and Thock's fall by hand, so those frames come out the same every time.
+  The session check (`scripts/hooks/session-check.mjs`) counts the keyboard page as frontend.
+- **Added**: `docs/keyboard.md` (how it is built, how to change it, what to do when the CV changes) and
+  `docs/decisions/0009-keyboard-page.md` (why it is done this way).
+
+### Design files
+New: `design/specs/09-keyboard.md` and 34 frames (`*-17-*` to `*-30-*`). Updated: `design/tokens.json` (the keyboard's
+palette and typefaces), specs 01, 06, 07 and 08, `design/characters/thock.md` and his model sheet (three new poses),
+`design/3d/scene.md` and `design/README.md`. The posters, the film and the older frames were not touched: the main page
+looks the same to the pixel (see Checks).
+
+### Checks
+`npm run check`, `npm run copy` and `npm run build` clean, every route static. Everything below ran in headless Chromium
+with software graphics, the last time on the finished code.
+- **The main page before and after**: twelve places on a desktop, on a phone and without WebGL, and the 15 posters. Not one
+  pixel differs. Case studies and section links never rebuild the 3D scene.
+- **The fall**: on the headline, in the middle of the jump and beside the laptop, on a desktop, a tablet held sideways and
+  two phones, with real clicks and taps, and with the still. Looked at frame by frame. Back from the keyboard returns to
+  the same pixel, also after a nav link, and a second fall starts a new game.
+- **The game**: 83 checks, stepped by hand with real key presses and touches (walking, edges, gaps, slams, hints, history,
+  all seven sections, touch, reduced motion, no WebGL, keyboard only, Thock beside the text), and 23 of coming and going,
+  sound, and a graphics context that is lost and comes back. 18 more in real time on the production build. All pass
+  without console errors.
+- **The interface** at 18 sizes from 320 × 568 to 1920 × 1080: nothing overlaps, leaves the screen or is cut. axe finds
+  nothing in 28 states; the contrast of all text over the 3D was measured from the picture (5:1 or better).
+- **The CV**: every fact and sentence on the page compared with `public/cv.pdf`.
+- **Weight**: 164 KB of script before the main page is usable (160 before); the first hit on Thock fetches 168 KB, and
+  nothing of the keyboard page is loaded before it.
+- Looked at all 34 new frames and at the model sheet.
+
+### Known issues and follow-ups
+- Not yet played on a real phone or a computer with a graphics card, and not yet heard: this was checked step by step
+  in a browser without either.
+- The pictures of Thock on the keyboard page came with the artifact. No script here makes them, so they don't follow if
+  his look changes.
+- Shared links to `/keyboard` show the site's card.
+- The CV's facts now live in two files, the short version in `src/content.ts` and the full one in `src/keyboard/cv.ts`.
+- `.claude/` and `.mcp.json`, which CLAUDE.md and the README describe, are not in the repository, so the skills,
+  subagents and hooks were not available in this session.
+
+---
+
 ## 1.3.0 — 2027-01-01 · Visuals, case study pages, even spacing and cleaner text
 
 **Type:** minor · **Where:** Claude Code session, in two rounds with Adrian's review in between
