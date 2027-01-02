@@ -7,13 +7,17 @@ Code: `src/ui/hero.tsx`, `src/app/globals.css` (landing block), `src/scene/stage
 ## Idea
 
 A toy-brand poster, composed like the lomo reference (a 3D-character learning
-site): a giant two-line greeting, **HI, I'M / ADRIAN!**, with Thock standing on
+site): a giant two-line headline, **MEET / ADRIAN!**, with Thock standing on
 the second line like a platformer character on a ledge. Everything else (nav,
-tagline, the black "Let's talk" blob, two floating props, dashed rings, the fan
+tagline, the black "Say hello" blob, two floating props, dashed rings, the fan
 of cards) is arranged around that one image.
 
-The props say what Adrian does before a word is read: a **cursor** (software) and a
-**clapperboard** (video). A prop that needs explaining doesn't belong here: until
+**Thock introduces Adrian; he isn't Adrian.** Until 1.5.0 the headline said "HI, I'M / ADRIAN!", and with
+him standing on it, waving, it was Thock who seemed to say so. Whatever stands beside him speaks *about*
+Adrian: no "I", "my" or "let's" (`docs/content.md`).
+
+The props say what Adrian does before a word is read: a **cursor** (software, his main work) and a
+**clapperboard** (video, which comes second). A prop that needs explaining doesn't belong here: until
 1.2.0 the second one was a ball bearing, a nod to the walkthrough's project, and it
 read as a ring with no purpose.
 
@@ -42,10 +46,10 @@ browser bars slide away.
 | Nav pills | centred | 38 px tall, 15 px / 500 | Process, Work, About, Experience, Contact; hover lime |
 | Download CV | right | 44 px tall, 15 px / 600 | link to `/cv.pdf`, saved as `Adrian-Anchelo-CV.pdf` |
 | Tagline | 0.0355W, 0.158W | 0.0306W, 700, line-height 1.12, tracking −0.035em | two lines that break where a reader pauses: "Senior software engineer / building business apps". On the same left edge as the logo and the H, a line's height above "HI" |
-| Headline line 1 "HI, I'M" | 0.03W, 0.2378W | 0.148W, 800, tracking −0.056em, line-height 1 | |
+| Headline line 1 "MEET" | 0.03W, 0.2378W | 0.148W, 800, tracking −0.056em, line-height 1 | 0.34W wide, which leaves 0.015W to Thock's mitt; a longer word would run into him |
 | Headline line 2 "ADRIAN!" | 0.3W, 0.3548W | same | cap line at 0.3762W from the top of the composition |
 | **Thock slot** | centre x 0.4845W; soles at 0.3762W | 0.168W tall × 0.1978W wide | his box: soles to helmet top, mitt to mitt (aspect 1.1774); hit him and he reacts, hit him five times and he falls (see below) |
-| "Let's talk" blob | 0.6W, 0.226W (clear of his waving mitt) | 0.142W × 0.09W (at least 112 × 44 px), rotated −6° | ink pill, paper text 700; hover lime |
+| "Say hello" blob | 0.6W, 0.226W (clear of his waving mitt) | 0.142W × 0.09W (at least 112 × 44 px), rotated −6° | ink pill, paper text 700; hover lime. Keep the words to about 58 px at 15 px type: "Get in touch" touches the edge at 112 px |
 | Clapperboard (prop) | centre 0.836W, 0.172W | slot 0.112W; with its stick up it fills about 90% of the height | slot `float-a`, 3D |
 | Lime cursor (prop) | centre 0.14W, 0.5W | slot 0.096W; the cursor fills about 80% of it | slot `float-b`, 3D |
 | Dashed rings | centre 0.5W, 0.43W | Ø 0.74W, 0.98W, 1.3W | 1 px dashed `line` |
@@ -71,16 +75,16 @@ browser bars slide away.
 - **Hit him** (a click or a tap) and he cheers, the third and fourth time he rocks on his feet, and the
   fifth knocks him off: he tips over the letters, falls in front of everything out of the bottom of the
   screen, and lands on the [keyboard page](09-keyboard.md#the-way-down). Nothing on the page says so.
-- For the Tab key there is a link right after the headline, "Read my CV on Thock's keyboard". It only shows
+- For the Tab key there is a link right after the headline, "Read Adrian's CV on Thock's keyboard". It only shows
   while it has the focus, like the skip link, as an ink pill with paper text, top left.
 
 ### The fan of cards
 
-Seven cards: the walkthrough's four chapters and the three blocks of Visuals, in the order
-Design, 3D, Images, Video, Frontend, Backend, Delivery. The fan opens on Frontend, so the first
-screen shows Video, Frontend and Backend side by side, the shortest summary of what Adrian does.
-From there it turns **left** through the visuals (Video, Images, 3D) and **right** through the
-software (Backend, Delivery, Design).
+Seven cards, **the software first**: the walkthrough's four chapters in their order, then the three
+blocks of Visuals (Design, Frontend, Backend, Delivery, Video, Images, 3D). Adrian is a software
+engineer before anything else, so the fan opens on Frontend with Design and Backend at its sides, and
+the visuals come after Delivery, or the other way round before Design. (Until 1.5.0 Video stood beside
+Frontend on the first screen, as if the two weighed the same.)
 
 - The active card sits upright in the centre (lime, title 0.039W / 800, description
   600); its neighbours tilt ±14° and drop 0.045W (left: graphite with paper text,
@@ -103,7 +107,7 @@ The line on a card is balanced (`text-wrap`), so it never leaves one word alone.
 `--W` becomes `100vw` and the composition grows to `1.86W` tall. (A phone on its
 side keeps the desktop composition, with the nav 8 px from the top and 32 px pills. Its cards
 are too small for a description, so they carry the name only, the arrows stand further out, at
-0.06W and 0.94W, and the clapperboard moves to 0.85W, clear of "Let's talk".)
+0.06W and 0.94W, and the clapperboard moves to 0.85W, clear of "Say hello".)
 
 | Element | Position | Size |
 | --- | --- | --- |
@@ -113,7 +117,7 @@ are too small for a description, so they carry the name only, the arrows stand f
 | Thock slot | centre x 0.72W; soles at 0.8682W | 0.32W tall × 0.3768W wide (stands on the A and N) |
 | Clapperboard | 0.735W, 0.3W (never above 106 px, so it clears the nav at 320 px) | slot 0.215W |
 | Cursor | 0.75W, 1.01W | slot 0.19W |
-| Let's talk | 0.06W, 1.032W (just clear of the letters: ink on ink merges) | 0.35W × 0.12W, rotated −5°, centred text |
+| Say hello | 0.06W, 1.032W (just clear of the letters: ink on ink merges) | 0.35W × 0.12W, rotated −5°, centred text |
 | Fan | anchor 50%, 1.17W | cards 0.44W × 0.62W, ±13°, offset ±0.3W; object 0.22W; arrow disc 0.072W, 0.034W in |
 | Side cards' names | 48% in from the card's outer edge | on the inner half, because the outer half is off the screen |
 | Arrows | 0.1W / 0.9W at 1.62W | on paper fill (they overlap the cards) |
@@ -129,7 +133,8 @@ fifth it tips and falls in front of the cards (1 s).
 ## Don't
 
 - Don't let Thock overlap the tagline or cover letters a visitor needs to read
-  ("I'M" must stay whole).
+  ("MEET" must stay whole).
+- Don't put words in his mouth: nothing on this screen is in the first person.
 - Don't add a second accent colour; lime is the only one.
 - Don't make the headline wrap: both lines are `white-space: nowrap` and sized
   by `W`.

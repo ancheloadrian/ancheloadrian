@@ -157,7 +157,7 @@ export function EditingDesk() {
         </div>
         <ol className="cut-row cut-shots" aria-hidden="true">
           {film.shots.map((s, i) => (
-            <li key={s.id} className={s.made === "Generated" ? "made" : undefined} style={{ ...clip(i), backgroundImage: near ? `url(/video/demo-${s.id}.webp)` : undefined }}>
+            <li key={s.id} className={s.made === "Created" ? "made" : undefined} style={{ ...clip(i), backgroundImage: near ? `url(/video/demo-${s.id}.webp)` : undefined }}>
               <span>{s.made}</span>
             </li>
           ))}

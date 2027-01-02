@@ -22,7 +22,7 @@ Implementation notes and the test checklist are in `docs/accessibility.md`.
 | #b9b9b2 on graphite (footer note) | 7.6 | all text |
 | #d7dce4 / #8b95a8 on #0b0e14 (code) | 14.0 / 6.4 | all text |
 | paper on #3b3b38 (the film's titles track) | 10.6 | all text |
-| lime on ink (the "Generated", "After" and "Finished" tags, the card's arrow) | 14.1 | all text |
+| lime on ink (the "Created", "After" and "Finished" tags, the card's arrow) | 14.1 | all text |
 | ink on lime (the logo's badge, the handle between two pictures) | 14.1 | all text |
 
 On the keyboard page:

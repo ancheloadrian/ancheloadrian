@@ -141,7 +141,7 @@ html[data-scene="live"] .poster { opacity: 0; }
   .fan-desc { display: none; }
   .fan-arrow.prev { left: calc(var(--W) * 0.06); }
   .fan-arrow.next { left: calc(var(--W) * 0.94); }
-  /* "Let's talk" keeps a size a finger can hit, so the clapperboard makes room for it */
+  /* "Say hello" keeps a size a finger can hit, so the clapperboard makes room for it */
   .slot-a { left: calc(var(--W) * 0.85); }
 }
 @media (max-width: 760px) and (orientation: landscape) {
@@ -202,7 +202,7 @@ html[data-scene="live"] .poster { opacity: 0; }
 /* The column is sized from the screen's height as well as its width, so a 650px-tall laptop
    window still gets the title, the chapter, its detail card and the controls. */
 .process-copy { --gap: clamp(10px, 1.9vh, 16px); display: grid; gap: var(--gap); align-content: center; max-width: 560px; }
-.process-title { margin: 0; font-size: clamp(28px, min(3.6vw, 6.2vh), 56px); }
+.process-title { margin: 0; font-size: clamp(28px, min(3.6vw, 6.2vh), 56px); text-wrap: balance; }
 .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
 .tab { height: 40px; padding: 0 15px; border-radius: 8px; background: var(--pill); border: 0; color: var(--ink); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; transition: background-color 0.3s, scale 0.15s; }
 .tab[aria-selected="true"] { background: var(--lime); }
@@ -217,7 +217,7 @@ html[data-scene="live"] .poster { opacity: 0; }
 .chapter-summary { margin: 0; font-size: clamp(15px, calc(1.2vh + 8.5px), 18px); line-height: 1.5; max-width: 54ch; }
 /* Before the first chapter: what the walkthrough is, and a cue where the steps bar will be.
    It carries the section title where that is out of sight (stacked and short layouts). */
-.chapter .intro-title { display: none; margin: 0; }
+.chapter .intro-title { display: none; margin: 0; text-wrap: balance; }
 .chapter-intro .chapter-summary { font-size: clamp(16px, calc(1.6vh + 8px), 21px); line-height: 1.42; }
 .scroll-cue { margin: auto 0 0; display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; }
 .scroll-cue svg { width: 15px; height: 15px; animation: nudge 1.6s var(--ease) infinite; }
@@ -304,6 +304,7 @@ html[data-scene="static"] .static-screen { display: block; }
   .chapter { gap: 8px; }
   .steps { padding-top: 6px; } /* off the last line of the summary */
   .chapter h3, .chapter .intro-title { font-size: 25px; }
+  .chapter .intro-title { font-size: min(25px, 6.3vw); } /* one line, down to a 320px phone */
   .chapter-summary, .chapter-intro .chapter-summary { font-size: 15px; line-height: 1.45; max-width: none; }
   .steps span { font-size: clamp(10.5px, 3.15vw, 12px); letter-spacing: -0.015em; white-space: nowrap; } /* one line each, or the bar would move between chapters */
   .scroll-cue { font-size: 13px; }
@@ -519,7 +520,7 @@ html[data-scene="static"] .static-screen { display: block; }
 .roles ul li::before { content: ""; position: absolute; left: 0; top: 0.6em; width: 6px; height: 6px; border-radius: 50%; background: var(--ink); }
 
 .contact { overflow: clip; }
-.contact-title { margin: 0; font-size: clamp(54px, 12.4vw, 214px); }
+.contact-title { margin: 0; font-size: clamp(min(54px, 16.2vw), 12.4vw, 214px); } /* two lines, on the narrowest phones too */
 .contact-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
 .cbox { border-radius: 24px; background: var(--mist); padding: 20px; display: grid; gap: 8px; align-content: start; min-height: 150px; }
 .cbox.lime { background: var(--lime); }

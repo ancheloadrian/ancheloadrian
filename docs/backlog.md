@@ -7,6 +7,9 @@ version entry. Add new ones at the bottom with the date.
 
 - [ ] Ask Adrian whether Royal Crown Bearings may be shown (client permission).
 - [ ] Add the visuals to the CV: the site offers video, images and 3D, and the CV mentions none.
+- [ ] Ask Adrian whether the CV should stop mentioning AI too. The site doesn't any more, but the PDF people
+      download from it still says "Used Claude Code and Codex to support development, debugging, and code
+      review." and has them among the Herth+Buss keywords (1 January 2027). Only he can change that file.
 - [ ] Put the site on ancheloadrian.com, with `www` leading to it (see `docs/deployment.md`).
 - [ ] Look at the site on a real iPhone and a mid-range Android phone (so far it was
       checked in a browser at phone sizes, with software graphics).
@@ -19,7 +22,7 @@ version entry. Add new ones at the bottom with the date.
 ## Ideas
 
 - [ ] Adrian's own work for Visuals, in place of the demos with Thock (he is happy with them for
-      now): two or three clips, a picture before and after, a 3D model, and the tools he wants named.
+      now): two or three clips, a picture before and after, and a 3D model.
       How to swap them in is under "Visuals" in `docs/content.md`.
 - [ ] A photo of Adrian for the structured data (Google suggests one for profile pages).
 - [ ] A small sound on his landing by the laptop, off by default (on the keyboard page he has one).

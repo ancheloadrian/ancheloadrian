@@ -1,7 +1,7 @@
 # Adrian Anchelo · Portfolio
 
 A one-page portfolio, with a page for each case study: Thock (an ink-blue creature in an Esc-keycap helmet) stands
-on "HI, I'M / ADRIAN!", jumps down to a 3D MacBook as you scroll, and keeps it
+on "MEET / ADRIAN!", jumps down to a 3D MacBook as you scroll, and keeps it
 company through a walkthrough of one real feature. Then selected work, visuals (video, images
 and 3D), about, experience and contact.
 
@@ -15,7 +15,7 @@ keyboard (`/keyboard`), where he walks over the keys and slams through the colou
 ## Run it
 
 ```bash
-git init && git add -A && git commit -m "Start from 1.4.0"   # the Claude Code hooks compare against git
+git init && git add -A && git commit -m "Start from 1.5.0"   # the Claude Code hooks compare against git
 npm install
 npx playwright install chromium     # once, for the poster and design-frame scripts
 npm run dev                         # http://localhost:3000
@@ -32,7 +32,7 @@ Tailwind 4 and TypeScript; fonts are self-hosted, so builds need no network.
 | `npm run posters` | re-render the 3D poster stills (dev running) |
 | `npm run brand` | remake the share card and icons (dev running) |
 | `npm run film` | render the demo film in Visuals (dev running, needs ffmpeg) |
-| `npm run copy` | check every word on the page: punctuation rules, title, headings, alt texts, structured data (server running) |
+| `npm run copy` | check every word on the page: punctuation, third person, nothing about AI, title, headings, alt texts, structured data (server running) |
 | `npm run design:frames` | recapture the design reference frames (server running) |
 | `npm run design:thock`, `design:props` | re-render the model sheets (dev running) |
 

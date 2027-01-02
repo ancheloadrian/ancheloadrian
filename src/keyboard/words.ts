@@ -16,7 +16,7 @@ export const page = {
   description:
     "Adrian Anchelo’s CV as a small game. Walk Thock across a giant keyboard and slam through the coloured keys to open each section.",
   /** The link that only shows when it has the keyboard's focus: the way in for anyone who can't click Thock. */
-  link: "Read my CV on Thock’s keyboard",
+  link: "Read Adrian’s CV on Thock’s keyboard",
   /** What the picture shows, for anyone who can't see it. */
   board: "A giant keyboard seen from an isometric angle. A small character walks and jumps across its keys.",
   home: "Back up to the site",
@@ -25,8 +25,8 @@ export const page = {
 export const intro = {
   role: `${profile.role} in ${profile.location}`,
   lede: {
-    keys: "My CV is hidden under this keyboard. Each coloured key holds one section. Walk Thock onto a key, jump, then slam through the keycap to drop in.",
-    touch: "My CV is hidden under this keyboard. Each coloured key holds one section. Walk Thock onto a key, then tap Slam to break through the keycap.",
+    keys: "Adrian’s CV is hidden under this keyboard. Each coloured key holds one section. Walk Thock onto a key, jump, then slam through the keycap to drop in.",
+    touch: "Adrian’s CV is hidden under this keyboard. Each coloured key holds one section. Walk Thock onto a key, then tap Slam to break through the keycap.",
   },
   /** Without 3D the card is a menu. */
   noBoard: "This browser could not start the 3D keyboard, so the game is off. The CV is all here. Pick a section.",
@@ -154,7 +154,7 @@ export const onPage = {
   },
   contact: {
     title: "Get in touch",
-    lede: "Reach me by email, phone or LinkedIn.",
+    lede: "Reach Adrian by email, phone or LinkedIn.",
     email: "Email",
     phone: "Phone",
     linkedin: "LinkedIn",

@@ -36,7 +36,7 @@ responsive behaviour. See [CLAUDE.md](../CLAUDE.md) and the
 ## Specs
 
 1. [Landing](specs/01-landing.md): the lomo-style composition, Thock on the headline
-2. [Walkthrough](specs/02-walkthrough.md): the "How I build a feature" section and its scroll
+2. [Walkthrough](specs/02-walkthrough.md): the "How Adrian builds a feature" section and its scroll
 3. [Laptop screens](specs/03-laptop-screens.md): the 16 states of the Royal Crown Bearings demo
 4. [Sections](specs/04-sections.md): the rhythm, Work, Visuals, About, Experience, Contact, footer, case studies
 5. [Components](specs/05-components.md): buttons, pills, tabs, chips, cards, logo, focus

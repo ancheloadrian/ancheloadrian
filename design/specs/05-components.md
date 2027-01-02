@@ -24,11 +24,11 @@ classes `bg-paper`, `text-ink`, `text-muted`, `border-ink`.
 | --- | --- | --- |
 | `.btn` | 46 px pill, 1.5 px ink outline, 15 px / 700; hover: ink fill, paper text | secondary actions (Open profile, Copy) |
 | `.btn.primary` | lime fill; hover: ink fill, lime text | the one main action in a block (Download CV, Read the case study) |
-| `.btn.solid` | ink fill, paper text; hover: paper fill, ink text | the main action on a lime card (Write to me) |
+| `.btn.solid` | ink fill, paper text; hover: paper fill, ink text | the main action on a lime card (Send an email) |
 | `.jump-btn` | 42 px outline pill, 14.5 px / 700, icon 15 px; hover lime | Back to top / Skip to work |
 | `.fan-arrow` | circle max(46px, 0.0517W), ink outline; hover lime | the fan of cards, prev/next |
 | `.cut-play` | 44 px disc, paper with an ink icon; hover lime | play and pause the film on the editing desk |
-| `.talk` | rotated ink pill, paper text; hover lime with ink text | Let's talk (to `#contact`) |
+| `.talk` | rotated ink pill, paper text; hover lime with ink text | Say hello (to `#contact`) |
 | `.nav-cv` | text + arrow, underline on hover | nav Download CV |
 
 Every button and link has a visible focus ring: `outline: 3px solid ink,

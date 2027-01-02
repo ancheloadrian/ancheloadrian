@@ -136,7 +136,7 @@ export function About() {
 export function Contact() {
   return (
     <section id="contact" className="band contact" aria-labelledby="contact-title">
-      <BandHead id="contact-title" className="contact-title" title={<>Let’s build <br />something.</>} intro={contact.intro} />
+      <BandHead id="contact-title" className="contact-title" title={<>{contact.title[0]} <br />{contact.title[1]}</>} intro={contact.intro} />
       <div className="contact-grid">
         <div className="cbox lime">
           <h3>Email</h3>
@@ -145,7 +145,7 @@ export function Contact() {
           </a>
           <div className="row">
             <a className="btn solid" href={`mailto:${contact.email}`}>
-              Write to me
+              Send an email
             </a>
             <CopyButton text={contact.email} label="email address" />
           </div>

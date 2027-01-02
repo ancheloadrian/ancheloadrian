@@ -6,7 +6,7 @@ Adrian Anchelo's portfolio, for ancheloadrian.com: one static page, plus a page 
 study (`/work/<slug>`, which also opens over the main page) and the keyboard page (`/keyboard`, the CV as a
 small game, where Thock falls to when he is hit five times). A lomo-style landing where **Thock**
 (an ink-blue creature wearing an Esc keycap as a helmet) stands on
-"HI, I'M / ADRIAN!", jumps down to a 3D MacBook as you scroll, and keeps it
+"MEET / ADRIAN!", jumps down to a 3D MacBook as you scroll, and keeps it
 company through a walkthrough of one real feature (the Royal Crown Bearings
 enquiry list, four chapters × four steps). Then Selected work, Visuals (video, images and 3D,
 shown with demos), About, Experience, Contact and case studies.
@@ -25,7 +25,7 @@ npm run tokens           # design/tokens.json → src/app/tokens.css + src/gener
 npm run posters          # (dev running) re-render poster stills → public/posters/
 npm run brand            # (dev running) remake the share card and icons → src/app/
 npm run film             # (dev running, needs ffmpeg) render the demo film in Visuals → public/video/
-npm run copy             # (server running) read every word on the page: punctuation rules, SEO basics
+npm run copy             # (server running) read every word on the page: punctuation, third person, no AI, SEO basics
 npm run design:frames    # (server running) recapture design/frames/*.png; add words to filter
 npm run design:thock     # (dev running) re-render design/characters/thock-sheet.png
 npm run design:props     # (dev running) re-render design/3d/props-sheet.png
@@ -128,16 +128,25 @@ skills and contact details. Don't invent metrics, clients or credentials. The
 name is **Adrian Anchelo** ("Adrian" in the headline and logo; browser tabs and search results
 say "Anchelo Adrian", as he asked). Two things are not on
 the CV: Royal Crown Bearings, his own project, and the visuals. He told us he edits and
-generates video, generates, edits and enhances images and makes 3D models with AI, and builds
+makes video, makes, edits and enhances images, makes 3D models, and builds
 3D websites (no tools, clients or finished work are named until he gives them). The laptop
 screens are labelled recreations with sample data, and the film and the pictures of Thock are
 labelled demos, never his client work. The keyboard page says what the CV says, in the CV's sentences
 (`src/keyboard/cv.ts`): when the CV changes, both places change. Rules: `docs/content.md`;
 checker: **`content-guardian`** subagent.
 
+**Voice, for every word on the site** (Adrian, 1 January 2027):
+
+- **Third person**: "Adrian", then "he". Never "I", "my", "we" or "let's", in a button or an alt text either.
+  Thock stands beside the words and would seem to be the one speaking.
+- **Never mention AI** or an AI tool, for the visuals or for the code, nor what the CV says about them. Say what he
+  can do, and nothing about how it is made.
+- **Software first**: he is a software engineer, and video, images and 3D are his second priority. They come after
+  the software, on the page and in a sentence.
+
 **Punctuation, for every word on the site**: no colon, no em or en dash, no double hyphen.
-Rewrite the sentence instead. `npm run copy` lists offenders; the **`copy-seo-editor`** subagent
-fixes the text and the SEO.
+Rewrite the sentence instead. `npm run copy` lists offenders against all of these but the last rule of the voice;
+the **`copy-seo-editor`** subagent fixes the text and the SEO.
 
 ### 4. Next.js 16.5 is newer than your training data
 
